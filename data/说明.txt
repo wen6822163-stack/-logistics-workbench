@@ -1,0 +1,1 @@
+共用数据文件 workbench.json 会在首次启动服务后自动生成。请勿把该文件或 config.json 发到公网。
