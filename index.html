@@ -1,0 +1,3329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>后勤工作台</title>
+<style>
+:root{
+  --sidebar:#073e43;
+  --sidebar-edge:#06383c;
+  --nav-active:#2f6162;
+  --nav-hover:#1a4e52;
+  --bg:#ecf1f7;
+  --card:#fff;
+  --text:#1a1e27;
+  --text-2:#3c434c;
+  --muted:#8a919b;
+  --muted-2:#6b7380;
+  --teal:#0d5152;
+  --teal-2:#127275;
+  --teal-soft:#e7f3f3;
+  --teal-line:#b7d4d4;
+  --orange:#c9842a;
+  --orange-soft:#fbf3e6;
+  --red:#c13d42;
+  --red-soft:#fbeeee;
+  --green:#2a8f62;
+  --green-2:#3fa57a;
+  --green-bar:#4ea37a;
+  --green-soft:#e8f6ef;
+  --blue:#3d7eb0;
+  --blue-soft:#eaf3fa;
+  --gold:#d4923c;
+  --gold-soft:#fbf4e8;
+  --line:#e6eaef;
+  --line-2:#edf0f4;
+  --shadow:0 1px 2px rgba(22,40,55,.04),0 10px 28px rgba(22,40,55,.06);
+  --shadow-sm:0 1px 2px rgba(22,40,55,.05);
+  --radius:20px;
+  --radius-sm:14px;
+  --sidebar-w:228px;
+  --danger:#c13d42;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,-apple-system,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  font-size:14px;
+  line-height:1.55;
+  overflow:hidden;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+.app{display:flex;height:100%;min-width:0}
+/* ===== Sidebar ===== */
+.sidebar{
+  width:var(--sidebar-w);
+  flex:0 0 var(--sidebar-w);
+  background:linear-gradient(180deg,#084246 0%,#073e43 55%,#06383d 100%);
+  color:#e8f2f2;
+  display:flex;flex-direction:column;
+  min-height:0;
+  z-index:30;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 16px 14px}
+.brand-mark{
+  width:30px;height:30px;border-radius:8px;
+  background:rgba(255,255,255,.1);
+  display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px;
+  flex:0 0 auto;
+}
+.brand-mark span{background:#d5ecec;border-radius:2px}
+.brand h1{font-size:15px;font-weight:650;margin:0;letter-spacing:.02em;color:#fff}
+.brand p{margin:1px 0 0;font-size:11px;color:#9cb8ba;letter-spacing:.02em}
+.nav-label{
+  padding:10px 20px 6px;font-size:11px;color:#8eacae;letter-spacing:.08em;
+}
+.nav{flex:1;overflow:auto;padding:4px 10px 12px;min-height:0}
+.nav::-webkit-scrollbar{width:6px}
+.nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:6px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  width:100%;border:0;background:transparent;color:#e7f0f0;
+  text-align:left;padding:9px 10px;border-radius:10px;
+  margin:2px 0;font-size:14px;line-height:1.2;
+  transition:background .15s;
+}
+.nav-item:hover{background:var(--nav-hover)}
+.nav-item.active{background:var(--nav-active);color:#fff;font-weight:600}
+.nav-item svg{width:18px;height:18px;flex:0 0 auto;opacity:.92}
+.nav-item span.label{flex:1;min-width:0}
+.badge{
+  min-width:18px;height:18px;padding:0 5px;border-radius:99px;
+  background:#c4474c;color:#fff;font-size:11px;font-weight:650;
+  display:inline-flex;align-items:center;justify-content:center;
+  line-height:1;
+}
+.side-foot{
+  padding:14px 16px 16px;border-top:1px solid rgba(255,255,255,.06);
+  font-size:12px;color:#b4c9ca;
+}
+.side-foot .online{display:flex;align-items:center;gap:6px;color:#dceeee;font-weight:500;margin-bottom:4px}
+.dot{width:7px;height:7px;border-radius:50%;background:#3dce86;box-shadow:0 0 0 3px rgba(61,206,134,.18);flex:0 0 auto}
+.dot.ok{background:#3dce86}
+.side-foot p{margin:0 0 2px;line-height:1.5;color:#9cb3b4}
+.side-foot .muted{color:#8aa3a5}
+.side-foot a.hint{
+  display:inline-block;margin-top:6px;color:#c5ddde;text-decoration:none;font-size:12px;
+}
+.side-foot a.hint:hover{color:#fff}
+/* ===== Main ===== */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg);height:100%}
+.topbar{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  padding:18px 28px 8px;flex:0 0 auto;
+}
+.menu-btn{
+  display:none;width:36px;height:36px;border:0;border-radius:10px;
+  background:#fff;box-shadow:var(--shadow-sm);color:var(--teal);margin-right:8px;
+}
+.hello{min-width:0}
+.hello-name{font-size:26px;font-weight:700;letter-spacing:.02em;color:#171b22;margin:0;line-height:1.25}
+.hello-date{margin:4px 0 0;color:var(--muted);font-size:13px}
+.top-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto}
+.save-ind{display:flex;align-items:center;gap:6px;color:#5b6a6c;font-size:12.5px}
+.save-ind .dot{width:6px;height:6px;box-shadow:none;background:#2faf6e}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border-radius:999px;padding:7px 14px;border:1px solid transparent;
+  background:#fff;color:var(--teal);font-weight:600;font-size:13px;
+  line-height:1.2;white-space:nowrap;transition:background .15s,box-shadow .15s,border-color .15s;
+}
+.btn:hover{background:#f3f8f8}
+.btn-primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn-primary:hover{background:#0a4546}
+.btn-outline{background:#fff;border-color:#c5d5d5;color:var(--teal)}
+.btn-outline:hover{border-color:var(--teal);background:var(--teal-soft)}
+.btn-ghost{background:transparent;border-color:#d5dbe3;color:var(--text-2);font-weight:500}
+.btn-ghost:hover{background:#f4f6f8}
+.btn-danger{background:#fff;border-color:#e7b1b3;color:var(--red)}
+.btn-danger:hover{background:var(--red-soft)}
+.btn-sm{padding:5px 12px;font-size:12.5px;border-radius:8px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.page{flex:1;overflow:auto;padding:8px 28px 36px;min-width:0}
+.page::-webkit-scrollbar{width:8px}
+.page::-webkit-scrollbar-thumb{background:#c9d3dc;border-radius:8px}
+.main-foot{
+  padding:0 28px 14px;color:var(--muted);font-size:12px;
+  display:flex;align-items:center;gap:6px;flex:0 0 auto;
+}
+.panel{
+  background:var(--card);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px 20px 20px;margin:0 0 16px;
+  min-width:0;
+}
+.panel.tight{padding:16px 18px}
+.panel-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.panel-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:16px;font-weight:700;margin:0;color:#1a1e27;
+}
+.panel-title .bar{
+  width:4px;height:16px;border-radius:4px;background:var(--teal-2);flex:0 0 auto;
+}
+.panel-sub{margin:0 0 14px;color:var(--muted-2);font-size:12.5px}
+/* metrics */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.metric{
+  border:1px solid var(--line-2);border-radius:var(--radius-sm);
+  padding:14px 16px 12px;background:#fff;box-shadow:var(--shadow-sm);
+  min-width:0;position:relative;
+}
+.metric-num{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--teal)}
+.metric-num.warn{color:var(--orange)}
+.metric-num.danger{color:var(--red)}
+.metric-num.ok{color:var(--green)}
+.metric-num.mute{color:#9aa3ad}
+.metric-label{margin-top:8px;color:var(--text-2);font-size:13px;padding-right:8px;overflow-wrap:break-word}
+.metric-ico{position:absolute;top:12px;right:14px;color:#c5ccd4}
+.metric-ico svg{width:18px;height:18px}
+/* progress items */
+.prog-list{display:flex;flex-direction:column;gap:10px}
+.prog-item{
+  border:1px solid var(--line-2);border-radius:14px;padding:12px 16px 12px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;
+}
+.prog-item h3{margin:0 0 6px;font-size:14.5px;font-weight:700}
+.prog-meta{color:var(--muted-2);font-size:12.5px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center}
+.prog-right{display:flex;align-items:center;gap:10px;min-width:210px;justify-content:flex-end}
+.due-pill{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:13px;white-space:nowrap}
+.due-pill .dot{width:6px;height:6px;box-shadow:none}
+.due-pill.ok{color:var(--green)}.due-pill.ok .dot{background:var(--green)}
+.due-pill.late{color:var(--red)}.due-pill.late .dot{background:var(--red)}
+.due-pill.warn{color:var(--orange)}.due-pill.warn .dot{background:var(--orange)}
+.pct{color:var(--muted-2);font-size:13px;min-width:2.4em;text-align:right}
+.track{width:88px;height:8px;background:#e8edf1;border-radius:99px;overflow:hidden}
+.track>i{display:block;height:100%;background:linear-gradient(90deg,#4ea37a,#5bb888);border-radius:99px}
+/* tags */
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;padding:1px 7px;border-radius:6px;font-weight:500;
+  background:#f4f6f8;color:#5c6570;vertical-align:middle;margin-left:6px;
+}
+.tag-demo{background:var(--gold-soft);color:#b07a28;border:1px solid #efd7ae}
+.tag-star{background:var(--gold-soft);color:#c4842a}
+.cat{
+  display:inline-flex;align-items:center;
+  font-size:11.5px;padding:2px 8px;border-radius:6px;
+  border:1px solid #b7cdcf;color:#4e7d82;background:#f4fafa;
+}
+.type-dot{display:inline-flex;align-items:center;gap:5px;color:var(--blue);font-size:12.5px}
+.type-dot i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.type-dot.t-lead{color:#3d7eb0}
+.type-dot.t-temp{color:#c9842a}
+.type-dot.t-routine{color:#2a8f62}
+.type-dot.t-meet{color:#6a6fbf}
+.type-dot.t-other{color:#6b7380}
+/* reminders */
+.remind-group{margin:4px 0 14px}
+.remind-hd{
+  display:flex;align-items:center;gap:8px;
+  font-weight:700;font-size:14px;margin:0 0 8px;
+}
+.remind-hd .mark{width:4px;height:14px;border-radius:4px}
+.remind-hd.today{color:#b1353a}.remind-hd.today .mark{background:#d45458}
+.remind-hd.soon{color:#b36a16}.remind-hd.soon .mark{background:#e09a3a}
+.remind-hd.over{color:#9a2e33}.remind-hd.over .mark{background:#c13d42}
+.remind-item{padding:8px 4px 8px 12px}
+.remind-item h4{margin:0 0 2px;font-size:14px;font-weight:650}
+.remind-item p{margin:0;color:var(--muted-2);font-size:12.5px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}
+.linkish{background:none;border:0;color:var(--teal);font-weight:600;padding:0;font-size:13px}
+.linkish:hover{text-decoration:underline}
+/* lists / tables */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.toolbar .sp{flex:1}
+.search,select.filt,input.filt{
+  height:34px;border:1px solid #d5dbe3;border-radius:9px;background:#fff;
+  padding:0 10px;color:var(--text);min-width:0;
+}
+.search{min-width:180px;flex:1;max-width:320px}
+.search:focus,select.filt:focus,input.filt:focus,textarea:focus{
+  outline:none;border-color:#7fafb1;box-shadow:0 0 0 3px rgba(18,114,117,.12);
+}
+.list{display:flex;flex-direction:column;gap:8px}
+.row-card{
+  border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;
+  background:#fff;
+}
+.row-card:hover{border-color:#d4e0e1}
+.row-title{font-weight:650;margin:0 0 4px;font-size:14px}
+.row-meta{color:var(--muted-2);font-size:12.5px;display:flex;flex-wrap:wrap;gap:2px 12px}
+.row-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.st{
+  display:inline-flex;align-items:center;padding:1px 8px;border-radius:99px;
+  font-size:12px;font-weight:600;
+}
+.st-todo{background:#f1f3f6;color:#5c6570}
+.st-doing{background:var(--teal-soft);color:var(--teal)}
+.st-wait{background:var(--orange-soft);color:#a86a16}
+.st-coord{background:#f8eee6;color:#b25a20}
+.st-done{background:var(--green-soft);color:var(--green)}
+.st-arch{background:#eef0f3;color:#7a828c}
+.st-late{background:var(--red-soft);color:var(--red)}
+.st-pay{background:#f8eee6;color:#a85a16}
+.empty{
+  text-align:center;color:var(--muted);padding:36px 16px;
+  font-size:13.5px;line-height:1.7;
+}
+.empty strong{color:var(--text-2);font-weight:650}
+.banner{
+  background:#f4faf8;border:1px solid #d3e8de;color:#2c5a46;
+  border-radius:14px;padding:10px 14px;margin:0 0 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:13px;
+}
+.banner.warn{background:#fff8ee;border-color:#eed9b3;color:#6a4e1c}
+.banner.info{background:#eef6f6;border-color:#cce0e0;color:#2a4f50}
+.note{
+  font-size:12.5px;color:#5a6a6c;background:#f6f8fa;border-radius:10px;
+  padding:8px 12px;margin:0 0 14px;line-height:1.6;
+}
+/* templates */
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tpl-card{
+  border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px;
+  background:#fff;display:flex;flex-direction:column;min-width:0;min-height:210px;
+  box-shadow:var(--shadow-sm);
+}
+.tpl-card.starred{border-color:#9cbcbe;box-shadow:0 0 0 1px rgba(18,114,117,.08),var(--shadow-sm)}
+.tpl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.star{color:var(--gold);font-size:12px;display:inline-flex;align-items:center;gap:2px;font-weight:600;border:0;background:transparent;padding:0;cursor:pointer}
+.tpl-card h3{margin:0 0 6px;font-size:16px;font-weight:700}
+.tpl-body{
+  color:#4a515a;font-size:13px;line-height:1.65;white-space:pre-wrap;
+  flex:1;overflow:hidden;max-height:132px;
+}
+.tpl-foot{display:flex;gap:8px;margin-top:12px}
+/* forms / modal */
+.mask{
+  position:fixed;inset:0;background:rgba(16,28,32,.42);
+  z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.modal{
+  background:#fff;border-radius:18px;width:min(640px,100%);max-height:min(86vh,820px);
+  display:flex;flex-direction:column;box-shadow:0 16px 50px rgba(10,20,25,.22);
+  overflow:hidden;
+}
+.modal.wide{width:min(820px,100%)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px}
+.modal-hd h2{margin:0;font-size:17px}
+.icon-btn{border:0;background:transparent;width:32px;height:32px;border-radius:8px;color:#667}
+.icon-btn:hover{background:#f2f4f6}
+.modal-bd{padding:6px 18px 18px;overflow:auto;min-height:0}
+.modal-ft{padding:10px 18px 16px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line-2)}
+.fg{margin:0 0 12px}
+.fg label{display:block;font-size:12.5px;color:#4c555e;font-weight:600;margin:0 0 4px}
+.fg input[type=text],.fg input[type=number],.fg input[type=date],.fg input[type=time],.fg input[type=month],.fg select,.fg textarea{
+  width:100%;border:1px solid #d5dbe3;border-radius:10px;padding:8px 10px;background:#fff;
+}
+.fg textarea{min-height:88px;resize:vertical;line-height:1.55}
+.fg .hint{font-size:12px;color:var(--muted);margin-top:4px;font-weight:400}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 14px;padding-top:2px}
+.checks label{font-weight:500;display:inline-flex;align-items:center;gap:5px;color:var(--text-2)}
+.range-row{display:flex;align-items:center;gap:10px}
+.range-row input[type=range]{flex:1}
+/* toast */
+.toasts{position:fixed;top:16px;right:16px;z-index:120;display:flex;flex-direction:column;gap:8px}
+.toast{
+  background:#1c2a2c;color:#fff;padding:10px 14px;border-radius:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:13px;min-width:180px;max-width:360px;
+}
+.toast.ok{background:#1c4a3a}
+.toast.err{background:#6a2428}
+/* settings */
+.set-sec{margin:0 0 22px}
+.set-sec h3{margin:0 0 8px;font-size:15px}
+.member-row{
+  display:grid;grid-template-columns:140px 1fr auto;gap:10px;align-items:center;
+  border-bottom:1px solid var(--line-2);padding:10px 0;
+}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13.5px}
+.kv dt{color:var(--muted-2)}
+.kv dd{margin:0}
+/* tabs */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.tab{
+  border:0;background:transparent;padding:8px 14px;color:var(--muted-2);
+  font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:0;
+}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+/* review */
+.rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mini-stat{display:flex;gap:16px;margin:0 0 10px}
+.mini-stat>div{flex:1;background:#f6f8fa;border-radius:12px;padding:10px 12px}
+.mini-stat b{display:block;font-size:22px;line-height:1.1;color:var(--teal)}
+.mini-stat span{font-size:12px;color:var(--muted-2)}
+/* archive */
+.arch-item{padding:12px 0;border-bottom:1px solid var(--line-2)}
+.arch-item:last-child{border-bottom:0}
+/* overlay for mobile sidebar */
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  border:1px solid #d5dbe3;background:#fff;border-radius:99px;padding:4px 10px;
+  font-size:12.5px;color:var(--text-2);
+}
+.chip.on{background:var(--teal-soft);border-color:#b7d4d4;color:var(--teal);font-weight:600}
+hr.sep{border:0;border-top:1px solid var(--line-2);margin:14px 0}
+details.block{border:1px solid var(--line-2);border-radius:12px;padding:8px 12px;margin:8px 0}
+details.block summary{cursor:pointer;font-weight:650}
+.amt{font-variant-numeric:tabular-nums}
+/* responsive */
+@media (max-width:1180px){
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prog-item,.prog-right{grid-template-columns:1fr;min-width:0}
+  .prog-right{justify-content:flex-start}
+}
+@media (max-width:980px){
+  .sidebar{
+    position:fixed;left:0;top:0;bottom:0;z-index:40;
+    width:var(--sidebar-w);flex:none;
+    transform:translate3d(-110%,0,0);
+    visibility:hidden;pointer-events:none;
+    transition:transform .2s ease,visibility .2s;
+  }
+  .sidebar.open{
+    transform:none;visibility:visible;pointer-events:auto;
+    box-shadow:8px 0 28px rgba(0,0,0,.22);
+  }
+  .scrim.show{display:block}
+  .menu-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+  .topbar,.page,.main-foot{padding-left:16px;padding-right:16px}
+  .hello-name{font-size:22px}
+  .two-col,.tpl-grid,.rev-grid,.form-grid{grid-template-columns:1fr}
+  .member-row{grid-template-columns:1fr;gap:4px}
+  .top-actions{max-width:100%}
+}
+
+.sync-ind-extra{font-size:12px;color:var(--muted-2);margin-left:4px}
+.team-tag{display:none;margin-left:8px;font-size:11.5px;padding:1px 8px;border-radius:99px;background:#e7f3f3;color:var(--teal);font-weight:600;vertical-align:middle;white-space:nowrap}
+body.team-mode .team-tag{display:inline-flex;align-items:center}
+body.team-mode .main-foot .local-only{display:none}
+body.team-mode .main-foot .team-only{display:inline}
+.main-foot .team-only{display:none}
+.save-ind .dot.err{background:#c13d42}
+.save-ind .dot.warn{background:#c9842a}
+.save-ind .dot.busy{background:#3d7eb0}
+.mode-switch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.mode-card{flex:1;min-width:200px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:#fff}
+.mode-card.on{border-color:#9cbcbe;background:var(--teal-soft);box-shadow:0 0 0 1px rgba(18,114,117,.08)}
+.mode-card strong{display:block;margin-bottom:4px}
+.mode-card p{margin:0;font-size:12.5px;color:var(--muted-2);line-height:1.55}
+
+@media (max-width:640px){
+  .metrics{grid-template-columns:1fr}
+  .topbar{flex-direction:column}
+  .top-right{align-items:flex-start;width:100%}
+  .top-actions{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div>
+        <h1>后勤工作台</h1>
+        <p>本地离线 · 后勤事务台账</p>
+      </div>
+    </div>
+    <div class="nav-label">后勤事务</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="online"><span class="dot"></span>本地离线运行</div>
+      <p>数据保存在当前浏览器</p>
+      <p class="muted">最近保存：<span id="side-saved">—</span></p>
+      <a class="hint" href="#" id="btn-guide">使用须知 ›</a>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:flex-start;min-width:0">
+        <button class="menu-btn" id="menu-btn" title="打开菜单" aria-label="打开菜单">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="hello">
+          <h2 class="hello-name" id="hello-name">您好</h2>
+          <p class="hello-date" id="hello-date"></p>
+        </div>
+      </div>
+      <div class="top-right">
+        <div class="save-ind"><span class="dot" id="save-dot"></span><span id="save-label">已自动保存</span> <span id="top-saved">—</span><span class="team-tag">团队同步</span></div>
+        <div class="top-actions">
+          <button class="btn btn-primary" data-new="task">+ 新建事项</button>
+          <button class="btn btn-outline" data-new="material">+ 新建材料</button>
+          <button class="btn btn-outline" data-new="meeting">+ 新建会议</button>
+        </div>
+      </div>
+    </header>
+    <div class="page" id="page"></div>
+    <div class="main-foot"><span class="dot ok"></span><span class="local-only">本地离线运行 · 数据仅保存在当前浏览器</span><span class="team-only">团队同步 · 共用数据（局域网试用，勿映射公网）</span><span id="foot-sync" class="sync-ind-extra"></span></div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<script>
+
+(function () {
+"use strict";
+
+var STORAGE_KEY = "hq_workbench_v1";
+var SCHEMA_VERSION = 1;
+
+var PAGES = [
+  { id: "overview",  name: "工作总览", icon: "grid" },
+  { id: "tasks",     name: "事项督办", icon: "diamond", badge: "tasks" },
+  { id: "procure",   name: "采购合同", icon: "file", badge: "procure" },
+  { id: "assets",    name: "固定资产", icon: "box", badge: "assets" },
+  { id: "property",  name: "物业现场", icon: "building", badge: "property" },
+  { id: "fleet",     name: "车队管理", icon: "car", badge: "fleet" },
+  { id: "materials", name: "材料办理", icon: "doc", badge: "materials" },
+  { id: "meetings",  name: "会议落实", icon: "meet", badge: "meetings" },
+  { id: "archive",   name: "归档检索", icon: "archive" },
+  { id: "templates", name: "模板素材", icon: "bookmark" },
+  { id: "review",    name: "计划复盘", icon: "list" },
+  { id: "settings",  name: "设置备份", icon: "gear" }
+];
+
+var ICONS = {
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/></svg>',
+  diamond: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l8 8-8 8-8-8 8-8z"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V9h5.5"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 8.5 12 4l8.5 4.5v9L12 22 3.5 17.5v-9z"/><path d="M12 22V12.5M3.5 8.5 12 12.5 20.5 8.5"/></svg>',
+  building: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 21V5.5A1.5 1.5 0 0 1 6.5 4h11A1.5 1.5 0 0 1 19 5.5V21"/><path d="M3 21h18"/><path d="M9 8h1.5M13.5 8H15M9 12h1.5M13.5 12H15M9 16h1.5M13.5 16H15"/></svg>',
+  car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 15.5h16V19a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-.5H7.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3.5z"/><path d="M5 15.5l1.6-5.2A1.5 1.5 0 0 1 8 9h8a1.5 1.5 0 0 1 1.4 1.3l1.6 5.2"/><circle cx="7.5" cy="15.5" r=".8" fill="currentColor"/><circle cx="16.5" cy="15.5" r=".8" fill="currentColor"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3.5h7l5 5V20A1.5 1.5 0 0 1 17.5 21.5h-10.5A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V9h5.5M8.5 13h7M8.5 16.5h7"/></svg>',
+  meet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="1.6"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>',
+  archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 7h14v12.5A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5V7z"/><path d="M4 4.5h16v2.5H4zM10 12h4"/></svg>',
+  bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4.5h10A1.5 1.5 0 0 1 18.5 6v14l-6.5-3.5L5.5 20V6A1.5 1.5 0 0 1 7 4.5z"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 7h11M9 12h11M9 17h11M5 7h.01M5 12h.01M5 17h.01"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 .1-3l2-1.2-2-3.4-2.3.7a7.7 7.7 0 0 0-2.6-1.5L14.2 2h-4.4L9.4 5.1A7.7 7.7 0 0 0 6.8 6.6L4.5 5.9l-2 3.4 2 1.2a7.6 7.6 0 0 0 .1 3l-2 1.2 2 3.4 2.3-.7a7.7 7.7 0 0 0 2.6 1.5l.4 3.1h4.4l.4-3.1a7.7 7.7 0 0 0 2.6-1.5l2.3.7 2-3.4-2-1.2z"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 21V4.5m0 0h9.5l-1.8 3.5 1.8 3.5H6"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 8v5M12 16.5h.01"/><path d="M11.1 4.8 3.4 18.2A1.2 1.2 0 0 0 4.4 20h15.2a1.2 1.2 0 0 0 1-1.8L13 4.8a1.2 1.2 0 0 0-2.1 0z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.2l2.3 2.3 4.7-5"/></svg>',
+  stack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4 4 8l8 4 8-4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg>',
+  hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 11V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5.5a1.5 1.5 0 0 1 3 0V11M14 10V7a1.5 1.5 0 0 1 3 0v6.5c0 3.2-2 6-5.5 6.5S6 17 6 14.5V11"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>'
+};
+
+var TASK_TYPES = ["负责人交办", "临时", "例行", "会议决议", "其他"];
+var TASK_STATUSES = ["待办理", "待确认", "办理中", "待协调", "已办结", "已归档"];
+var MAT_TYPES = ["制度", "公文", "后勤文字", "汇报材料", "其他"];
+var MAT_STATUSES = ["待收集", "办理中", "待审核", "已办结", "已归档"];
+var PROP_CATS = ["物业", "办公用房", "接待", "周转住房", "园区基建"];
+var DEMAND_STATUSES = ["拟定中", "已报送", "已记录批复", "已完成", "已取消"];
+var CONTRACT_STATUSES = ["起草中", "履行中", "即将到期", "已结束", "已终止（记录）"];
+var PAY_STATUSES = ["待付款", "已付款", "已取消"];
+var ASSET_CATS = ["办公家具", "电子设备", "办公设备", "车辆附属", "其他"];
+var ASSET_STATUSES = ["在用", "闲置", "维修中", "待报废", "已调出"];
+var VEHICLE_STATUSES = ["可用", "出车", "维修", "停用"];
+var TRIP_STATUSES = ["待派", "已派", "进行中", "已完成", "已取消"];
+var MEET_STATUSES = ["待召开", "已召开", "已取消"];
+var RESO_STATUSES = ["待落实", "落实中", "已落实"];
+var ROOM_STATUSES = ["已预订", "已结束", "已取消"];
+var DEPTS = ["企业后勤", "物业与办公用房", "采购与资产", "车队", "综合协调"];
+
+function uid(prefix) {
+  prefix = prefix || "id";
+  return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+}
+
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function shParts(date) {
+  var d = date || new Date();
+  var parts = new Intl.DateTimeFormat("zh-CN", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+    weekday: "long", hourCycle: "h23"
+  }).formatToParts(d);
+  var m = {};
+  parts.forEach(function (p) { if (p.type !== "literal") m[p.type] = p.value; });
+  return m;
+}
+
+function todayStr(date) {
+  var p = shParts(date);
+  return p.year + "-" + p.month + "-" + p.day;
+}
+
+function nowTimeStr(date) {
+  var p = shParts(date);
+  return p.hour + ":" + p.minute;
+}
+
+function formatCNDate(date) {
+  var p = shParts(date);
+  return p.year + "年" + p.month + "月" + p.day + "日 " + p.weekday + " · " + (db && db.meta && db.meta.orgSubtitle ? db.meta.orgSubtitle : "企业后勤");
+}
+
+function greetWord(date) {
+  var h = parseInt(shParts(date).hour, 10);
+  if (h >= 5 && h <= 8) return "早上好";
+  if (h >= 9 && h <= 11) return "上午好";
+  if (h >= 12 && h <= 17) return "下午好";
+  return "晚上好";
+}
+
+function parseYMD(s) {
+  if (!s) return null;
+  var a = String(s).slice(0, 10).split("-");
+  if (a.length !== 3) return null;
+  var y = +a[0], m = +a[1], d = +a[2];
+  if (!y || !m || !d) return null;
+  return { y: y, m: m, d: d };
+}
+
+function daysUntil(dateStr, fromStr) {
+  var a = parseYMD(dateStr);
+  if (!a) return null;
+  var b = parseYMD(fromStr || todayStr());
+  var da = Date.UTC(a.y, a.m - 1, a.d);
+  var db_ = Date.UTC(b.y, b.m - 1, b.d);
+  return Math.round((da - db_) / 86400000);
+}
+
+function weekRange(date) {
+  var p = shParts(date);
+  var wdMap = { "星期一": 0, "星期二": 1, "星期三": 2, "星期四": 3, "星期五": 4, "星期六": 5, "星期日": 6 };
+  var offset = wdMap[p.weekday] || 0;
+  var t = Date.UTC(+p.year, +p.month - 1, +p.day);
+  function ymd(ms) {
+    var dt = new Date(ms);
+    // ms is UTC noon-ish calendar; use UTC getters
+    return dt.getUTCFullYear() + "-" + pad(dt.getUTCMonth() + 1) + "-" + pad(dt.getUTCDate());
+  }
+  var start = t - offset * 86400000;
+  return { start: ymd(start), end: ymd(start + 6 * 86400000) };
+}
+
+function monthRange(date) {
+  var p = shParts(date);
+  var last = new Date(Date.UTC(+p.year, +p.month, 0)).getUTCDate();
+  return { start: p.year + "-" + p.month + "-01", end: p.year + "-" + p.month + "-" + pad(last) };
+}
+
+function inRange(dateStr, range) {
+  if (!dateStr) return false;
+  var s = String(dateStr);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s.slice(0, 10)) && s.length <= 10) s = s.slice(0, 10);
+  else {
+    var dt = new Date(s);
+    if (isNaN(dt.getTime())) return false;
+    s = todayStr(dt);
+  }
+  return s >= range.start && s <= range.end;
+}
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function fmtMoney(n) {
+  if (n === "" || n == null || isNaN(Number(n))) return "—";
+  return Number(n).toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " 元";
+}
+
+function dueLabel(dateStr) {
+  var d = daysUntil(dateStr);
+  if (d == null) return "";
+  if (d > 0) return { text: "剩" + d + "天", cls: d <= 3 ? "warn" : "ok" };
+  if (d === 0) return { text: "今日到期", cls: "late" };
+  return { text: "逾期" + Math.abs(d) + "天", cls: "late" };
+}
+
+function isOpenStatus(st, doneList) {
+  doneList = doneList || ["已办结", "已归档", "已完成", "已取消", "已结束", "已终止（记录）", "已付款", "已落实", "已召开", "已调出"];
+  return doneList.indexOf(st) === -1;
+}
+
+function memberName(id) {
+  var m = (db.members || []).find(function (x) { return x.id === id; });
+  return m ? m.name : (id || "—");
+}
+
+function memberNames(ids) {
+  if (!ids || !ids.length) return "";
+  return ids.map(memberName).join("、");
+}
+
+function nowISO() { return new Date().toISOString(); }
+
+function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+function defaultMembers() {
+  return [
+    { id: "m_lead", name: "示例用户", role: "后勤负责人", duties: "统筹企业后勤全面工作" },
+    { id: "m_a", name: "示例专员A", role: "后勤业务", duties: "物业、办公用房、接待、周转住房、制度编写、后勤文字、园区基建" },
+    { id: "m_b", name: "示例专员B", role: "后勤业务", duties: "采购与固定资产、低值易耗品采购、后勤合同、会议室调配、付款" },
+    { id: "m_c", name: "示例专员C", role: "后勤业务", duties: "车队与司机管理" },
+    { id: "m_w", name: "示例司机", role: "司机（兼职库房）", duties: "司机兼职管低值易耗品库房" }
+  ];
+}
+
+function defaultTemplates() {
+  var now = nowISO();
+  function t(id, category, title, body, starred) {
+    return { id: id, category: category, title: title, body: body, starred: !!starred, builtin: true, createdAt: now, updatedAt: now };
+  }
+  return [
+    t("tpl_week", "通知请示报告模板", "工作周报",
+      "本周后勤工作周报（{{截止时间}}）\n\n一、本周完成\n{{本周完成}}\n\n二、进行中事项\n{{进行中事项}}\n\n三、下周计划\n{{下周计划}}\n\n四、需协调事项\n{{需协调事项}}\n\n责任人：{{责任人}}", true),
+    t("tpl_minutes", "通知请示报告模板", "会议纪要（简版）",
+      "{{会议名称}}会议纪要\n\n时间：{{会议时间}}\n地点：{{会议地点}}\n主持：{{主持人}}\n参会：{{参会人}}\n\n一、会议主要内容\n{{主要内容}}\n\n二、议定事项及责任人\n{{议定事项}}\n\n三、待办事项及责任人\n{{待办事项}}", true),
+    t("tpl_notice", "通知请示报告模板", "会议通知",
+      "关于召开{{会议名称}}的通知\n\n各部门：\n定于{{会议时间}}在{{会议地点}}召开{{会议名称}}，请相关人员准时参加。\n\n企业后勤\n{{通知时间}}", true),
+    t("tpl_recept", "接待保障模板", "接待安排",
+      "接待安排（{{来访单位或事由}}）\n\n来访时间：{{来访时间}}\n来访人员：{{来访人员}}\n接待地点：{{接待地点}}\n接待人：{{接待人}}\n用房 / 用餐 / 用车安排：{{保障安排}}\n注意事项：{{注意事项}}", false),
+    t("tpl_trip", "车队保障模板", "用车 / 派车说明",
+      "用车申请说明\n\n用车事由：{{事由}}\n用车时间：{{用车时间}}\n目的地：{{目的地}}\n乘车人：{{乘车人}}\n驾驶员：{{驾驶员}}\n车牌号：{{车牌号}}\n备注：{{备注}}", false),
+    t("tpl_buy", "采购合同模板", "采购需求说明",
+      "采购需求说明（记录用，不替代审批）\n\n需求名称：{{需求名称}}\n用途说明：{{用途}}\n预估金额：{{预估金额}}\n期望到货时间：{{期望时间}}\n经办人：{{经办人}}\n备注：{{备注}}\n\n说明：本说明仅用于内部记录与沟通，不替代规定的采购审批流程。", false),
+    t("tpl_urge", "督办催办话术", "督办催办话术",
+      "【工作提醒】\n请于{{截止时间}}前反馈“{{事项名称}}”相关进展或材料。\n当前事项状态：{{当前状态}}\n如存在困难或需协调安排，请及时说明。", true),
+    t("tpl_pay", "采购合同模板", "付款节点提醒说明",
+      "付款节点提醒（记录用，不替代审批）\n\n合同名称：{{合同名称}}\n合同编号：{{合同编号}}\n节点名称：{{节点名称}}\n计划付款日：{{计划付款日}}\n节点金额：{{节点金额}}\n经办人：{{经办人}}\n\n请按既定审批流程办理。本提醒仅作内部记录，不构成付款指令，不替代审批。", false)
+  ];
+}
+
+function sampleData() {
+  var t = todayStr();
+  function addDays(n) {
+    var a = parseYMD(t);
+    var ms = Date.UTC(a.y, a.m - 1, a.d) + n * 86400000;
+    var dt = new Date(ms);
+    return dt.getUTCFullYear() + "-" + pad(dt.getUTCMonth() + 1) + "-" + pad(dt.getUTCDate());
+  }
+  var now = nowISO();
+  return {
+    tasks: [
+      { id: "s_t1", title: "办公区冬季供暖巡检与报修台账整理", type: "例行", dept: "物业与办公用房", ownerId: "m_a", helpers: [], dueDate: addDays(4), progress: 55, status: "办理中", remark: "按楼层建立报修记录，问题闭环后销号。", isKey: true, isSample: true, createdAt: now, updatedAt: now },
+      { id: "s_t2", title: "低值易耗品季度采购需求汇总", type: "负责人交办", dept: "采购与资产", ownerId: "m_b", helpers: ["m_w"], dueDate: addDays(3), progress: 40, status: "办理中", remark: "先与库房核对库存后再报送需求，不替代采购审批。", isKey: true, isSample: true, createdAt: now, updatedAt: now },
+      { id: "s_t3", title: "车辆年检资料核对与送检安排", type: "例行", dept: "车队", ownerId: "m_c", helpers: [], dueDate: addDays(-2), progress: 80, status: "办理中", remark: "先核对照片、保险与年检到期日。", isKey: true, isSample: true, createdAt: now, updatedAt: now },
+      { id: "s_t4", title: "园区北侧道路积水点排查", type: "临时", dept: "园区基建", ownerId: "m_a", helpers: [], dueDate: addDays(0), progress: 20, status: "办理中", remark: "雨后实地查看，形成处置建议。", isKey: false, isSample: true, createdAt: now, updatedAt: now },
+      { id: "s_t5", title: "周转住房入住接待准备", type: "临时", dept: "物业与办公用房", ownerId: "m_a", helpers: [], dueDate: addDays(2), progress: 15, status: "待办理", remark: "核对房间、被褥与钥匙交接。", isKey: false, isSample: true, createdAt: now, updatedAt: now },
+      { id: "s_t6", title: "会议室下周使用调配确认", type: "例行", dept: "采购与资产", ownerId: "m_b", helpers: [], dueDate: addDays(1), progress: 30, status: "待确认", remark: "", isKey: false, isSample: true, createdAt: now, updatedAt: now },
+      { id: "s_t7", title: "后勤安全检查问题整改跟踪", type: "负责人交办", dept: "综合协调", ownerId: "m_lead", helpers: ["m_a", "m_c"], dueDate: addDays(5), progress: 35, status: "待协调", remark: "涉及物业与车队交叉事项，需明确分工时限。", isKey: false, isSample: true, createdAt: now, updatedAt: now }
+    ],
+    materials: [
+      { id: "s_m1", title: "后勤管理制度修订稿征求意见", type: "制度", ownerId: "m_a", status: "办理中", dueDate: addDays(6), progress: 45, remark: "先内部传阅，收集意见后再改一稿。", isSample: true, createdAt: now, updatedAt: now },
+      { id: "s_m2", title: "本周后勤工作周报", type: "后勤文字", ownerId: "m_lead", status: "待收集", dueDate: addDays(4), progress: 10, remark: "请各口于周四下午前报送要点。", isSample: true, createdAt: now, updatedAt: now }
+    ],
+    meetings: [
+      { id: "s_mt1", title: "后勤工作周例会", date: addDays(1), startTime: "09:30", endTime: "11:00", location: "综合会议室", host: "示例用户", attendees: "示例用户、示例专员A、示例专员B、示例专员C", status: "待召开", remark: "示例安排，可按实际调整。", isSample: true, createdAt: now, updatedAt: now,
+        resolutions: [
+          { id: "s_r1", content: "明确低值易耗品需求报送口径与时限", ownerId: "m_b", dueDate: addDays(5), status: "待落实", remark: "" }
+        ]
+      }
+    ],
+    rooms: [
+      { id: "s_rm1", room: "综合会议室", date: addDays(1), startTime: "09:30", endTime: "11:00", purpose: "后勤工作周例会", applicant: "示例专员B", status: "已预订", remark: "", isSample: true, createdAt: now, updatedAt: now }
+    ],
+    procurements: [
+      { id: "s_p1", type: "demand", title: "办公用品及冬季劳保采购需求", amount: 8600, vendor: "", ownerId: "m_b", dueDate: addDays(7), status: "拟定中", contractNo: "", remark: "示例需求，仅作记录演示，不替代审批。", isSample: true, createdAt: now, updatedAt: now },
+      { id: "s_p2", type: "contract", title: "办公区保洁服务合同（示例）", amount: 48000, vendor: "示例服务单位", ownerId: "m_b", dueDate: addDays(40), status: "履行中", contractNo: "示例-HT-2026-01", remark: "示例合同台账，不替代正式合同档案与审批。", isSample: true, createdAt: now, updatedAt: now },
+      { id: "s_p3", type: "payment", title: "保洁服务合同第三期款项", amount: 12000, vendor: "示例服务单位", ownerId: "m_b", dueDate: addDays(8), status: "待付款", contractNo: "示例-HT-2026-01", parentId: "s_p2", remark: "到节点前提前提醒经办人按流程报送，不构成付款指令。", isSample: true, createdAt: now, updatedAt: now }
+    ],
+    assets: [
+      { id: "s_a1", name: "综合会议室投影设备", code: "示例-GD-001", category: "电子设备", location: "综合会议室", custodianId: "m_b", status: "在用", value: 12800, remark: "示例台账，不替代正式账务。", isSample: true, createdAt: now, updatedAt: now,
+        transfers: [], inventories: [{ id: "s_inv1", date: addDays(-10), result: "相符", qtyDiff: "", remark: "例行抽查", operator: "示例专员B" }] },
+      { id: "s_a2", name: "周转住房洗衣机（2号房）", code: "示例-GD-018", category: "办公设备", location: "周转住房 2 号", custodianId: "m_a", status: "维修中", value: 2100, remark: "待联系售后。", isSample: true, createdAt: now, updatedAt: now,
+        transfers: [], inventories: [{ id: "s_inv2", date: addDays(-3), result: "盘亏", qtyDiff: "附件缺失一件", remark: "盘点差异待核实，仅作辅助记录。", operator: "示例专员A" }] }
+    ],
+    propertyItems: [
+      { id: "s_pr1", title: "办公区开水器滤芯更换", category: "物业", ownerId: "m_a", location: "办公楼茶水间", dueDate: addDays(3), status: "待办理", progress: 0, remark: "", isSample: true, createdAt: now, updatedAt: now },
+      { id: "s_pr2", title: "来访接待会议室布置确认", category: "接待", ownerId: "m_a", location: "综合会议室", dueDate: addDays(2), status: "办理中", progress: 50, remark: "", isSample: true, createdAt: now, updatedAt: now }
+    ],
+    vehicles: [
+      { id: "s_v1", plate: "示例·A0001", model: "商务车（示例）", status: "可用", remark: "示例车辆，非真实牌号。", isSample: true },
+      { id: "s_v2", plate: "示例·A0002", model: "轿车（示例）", status: "维修", remark: "示例车辆。", isSample: true }
+    ],
+    drivers: [
+      { id: "s_d1", name: "示例专员C", phone: "", status: "在岗", remark: "车队管理", isSample: false, memberId: "m_c" },
+      { id: "s_d2", name: "示例司机", phone: "", status: "在岗", remark: "司机兼职库房", isSample: false, memberId: "m_w" }
+    ],
+    trips: [
+      { id: "s_tr1", purpose: "赴现场查看园区积水点", vehicleId: "s_v1", driverId: "s_d2", applicant: "示例专员A", date: addDays(0), time: "14:30", destination: "园区北侧道路", status: "待派", remark: "示例用车。", isSample: true, createdAt: now, updatedAt: now }
+    ]
+  };
+}
+
+function emptyBusiness() {
+  return {
+    tasks: [], materials: [], meetings: [], rooms: [],
+    procurements: [], assets: [], propertyItems: [],
+    vehicles: [], drivers: [], trips: [], reviews: []
+  };
+}
+
+function createFreshDb(withSamples) {
+  var base = {
+    version: SCHEMA_VERSION,
+    meta: {
+      displayName: "示例用户",
+      orgSubtitle: "企业后勤",
+      initialized: true,
+      samplesCleared: !withSamples,
+      lastSaved: nowISO()
+    },
+    members: defaultMembers(),
+    templates: defaultTemplates(),
+    reviews: []
+  };
+  var biz = withSamples ? sampleData() : emptyBusiness();
+  Object.keys(biz).forEach(function (k) { base[k] = biz[k]; });
+  if (!base.reviews) base.reviews = [];
+  return base;
+}
+
+/* ---------- store ---------- */
+var db = null;
+var ui = {
+  page: "overview",
+  sidebarOpen: false,
+  tab: {},
+  filter: {},
+  q: {}
+};
+
+function normalizeDb(raw) {
+  var d = raw || {};
+  d.version = d.version || SCHEMA_VERSION;
+  d.meta = d.meta || {};
+  if (!d.meta.displayName) d.meta.displayName = "示例用户";
+  if (!d.meta.orgSubtitle) d.meta.orgSubtitle = "企业后勤";
+  d.members = Array.isArray(d.members) ? d.members : defaultMembers();
+  d.templates = Array.isArray(d.templates) ? d.templates : defaultTemplates();
+  ["tasks","materials","meetings","rooms","procurements","assets","propertyItems","vehicles","drivers","trips","reviews"].forEach(function (k) {
+    if (!Array.isArray(d[k])) d[k] = [];
+  });
+  if (!Array.isArray(d.tombstones)) d.tombstones = [];
+  if (typeof d.rev !== "number") d.rev = d.rev ? Number(d.rev) || 0 : 0;
+  return d;
+}
+
+function loadDb() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      db = createFreshDb(true);
+      persist(false);
+      return;
+    }
+    var parsed = JSON.parse(raw);
+    db = normalizeDb(parsed);
+  } catch (e) {
+    console.warn(e);
+    db = createFreshDb(true);
+  }
+}
+
+function persist(updateClock) {
+  if (!db) return;
+  ensureTombstones();
+  if (updateClock !== false) db.meta.lastSaved = nowISO();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+  catch (e) { console.warn(e); }
+  refreshSavedClock();
+  if (isTeam() && updateClock !== false) schedulePush();
+}
+
+function saveAndRender() {
+  persist(true);
+  render();
+}
+
+/* ---------- team sync ---------- */
+var PREFS_KEY = "hq_workbench_prefs_v1";
+var SYNC_COLLECTIONS = ["tasks","materials","meetings","rooms","procurements","assets","propertyItems","vehicles","drivers","trips","reviews","members","templates"];
+var NESTED_COLS = { meetings: ["resolutions"], assets: ["transfers","inventories"] };
+
+var prefs = { mode: "local", serverUrl: "", token: "", displayName: "", pollMs: 4000 };
+var syncState = {
+  status: "off",
+  message: "",
+  rev: 0,
+  etag: "",
+  pushing: false,
+  pullTimer: null,
+  pushTimer: null,
+  lastError: "",
+  lastOkAt: "",
+  pendingRemote: null,
+  pushAgain: false
+};
+
+function currentActor() {
+  var n = (prefs.displayName || (db && db.meta && db.meta.displayName) || "").trim();
+  return n || "未命名";
+}
+
+function isTeam() { return prefs.mode === "team"; }
+
+function loadPrefs() {
+  try {
+    var raw = localStorage.getItem(PREFS_KEY);
+    if (raw) {
+      var p = JSON.parse(raw);
+      if (p && typeof p === "object") {
+        if (p.mode === "team" || p.mode === "local") prefs.mode = p.mode;
+        if (typeof p.serverUrl === "string") prefs.serverUrl = p.serverUrl;
+        if (typeof p.token === "string") prefs.token = p.token;
+        if (typeof p.displayName === "string") prefs.displayName = p.displayName;
+        if (typeof p.pollMs === "number" && p.pollMs >= 2000) prefs.pollMs = p.pollMs;
+      }
+    }
+  } catch (e) {}
+  if (!prefs.serverUrl && /^https?:$/i.test(location.protocol) && location.host) {
+    prefs.serverUrl = location.origin;
+  }
+  if (!prefs.displayName && db && db.meta && db.meta.displayName) {
+    prefs.displayName = db.meta.displayName;
+  }
+}
+
+function savePrefs() {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({
+      mode: prefs.mode,
+      serverUrl: prefs.serverUrl,
+      token: prefs.token,
+      displayName: prefs.displayName,
+      pollMs: prefs.pollMs
+    }));
+  } catch (e) {}
+}
+
+function teamApi(path) {
+  var base = (prefs.serverUrl || "").trim().replace(/\/+$/, "");
+  return base ? base + path : "";
+}
+
+function setSyncStatus(status, message) {
+  syncState.status = status;
+  if (message != null) syncState.message = message;
+  refreshSyncChrome();
+}
+
+function refreshSyncChrome() {
+  document.body.classList.toggle("team-mode", isTeam());
+  var label = document.getElementById("save-label");
+  var foot = document.getElementById("foot-sync");
+  var map = { ok: "已同步", pending: "同步中…", error: "同步失败", stale: "有更新", connecting: "正在连接…", off: "未连接" };
+  if (!isTeam()) {
+    if (label) label.textContent = "已自动保存";
+    if (foot) foot.textContent = "";
+    var d0 = document.getElementById("save-dot");
+    if (d0) d0.className = "dot";
+    return;
+  }
+  var topMsg = map[syncState.status] || "团队同步";
+  if (label) label.textContent = topMsg;
+  if (foot) {
+    var extra = syncState.message ? " · " + syncState.message : "";
+    foot.textContent = topMsg + extra;
+  }
+  var dot = document.getElementById("save-dot");
+  if (dot) {
+    dot.className = "dot";
+    if (syncState.status === "error") dot.classList.add("err");
+    else if (syncState.status === "stale" || syncState.status === "connecting") dot.classList.add("warn");
+    else if (syncState.status === "pending") dot.classList.add("busy");
+  }
+}
+
+function touch(rec) {
+  if (!rec || typeof rec !== "object") return rec;
+  rec.updatedAt = nowISO();
+  rec.updatedBy = currentActor();
+  return rec;
+}
+
+function recTime(rec) {
+  return (rec && rec.updatedAt) ? String(rec.updatedAt) : "";
+}
+
+function newerRec(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  return recTime(b) > recTime(a) ? b : a;
+}
+
+function tombKey(t) {
+  return (t.collection || "") + "\0" + (t.id || "") + "\0" + (t.parentId || "");
+}
+
+function mergeTombstones(a, b) {
+  var map = {};
+  (a || []).concat(b || []).forEach(function (t) {
+    if (!t || !t.id) return;
+    var k = tombKey(t);
+    if (!map[k] || recTime({ updatedAt: t.deletedAt }) > recTime({ updatedAt: map[k].deletedAt })) map[k] = t;
+  });
+  return Object.keys(map).map(function (k) { return map[k]; });
+}
+
+function isTombstoned(rec, collection, tombs, parentId) {
+  if (!rec || !rec.id) return false;
+  var rt = recTime(rec);
+  parentId = parentId || "";
+  for (var i = 0; i < (tombs || []).length; i++) {
+    var t = tombs[i];
+    if (t.collection === collection && t.id === rec.id && (t.parentId || "") === parentId) {
+      if (String(t.deletedAt || "") >= rt) return true;
+    }
+  }
+  return false;
+}
+
+function mergeRecord(a, b, collection) {
+  var winner = Object.assign({}, newerRec(a, b));
+  var names = NESTED_COLS[collection] || [];
+  names.forEach(function (name) {
+    var childCol = collection + "." + name;
+    winner[name] = mergeRecList((a && a[name]) || [], (b && b[name]) || [], childCol, [], winner.id || "");
+  });
+  return winner;
+}
+
+function mergeRecList(la, lb, collection, tombs, parentId) {
+  var by = {};
+  (la || []).concat(lb || []).forEach(function (rec) {
+    if (!rec || !rec.id) return;
+    by[rec.id] = by[rec.id] ? mergeRecord(by[rec.id], rec, collection) : Object.assign({}, rec);
+  });
+  var out = [];
+  Object.keys(by).forEach(function (id) {
+    if (!isTombstoned(by[id], collection, tombs, parentId || "")) out.push(by[id]);
+  });
+  return out;
+}
+
+function applyNestedTombs(rec, collection, tombs) {
+  var copy = Object.assign({}, rec);
+  (NESTED_COLS[collection] || []).forEach(function (name) {
+    var childCol = collection + "." + name;
+    copy[name] = (copy[name] || []).filter(function (c) {
+      return c && c.id && !isTombstoned(c, childCol, tombs, rec.id || "");
+    });
+  });
+  return copy;
+}
+
+function mergeDb(base, incoming) {
+  base = normalizeDb(base || {});
+  incoming = normalizeDb(incoming || {});
+  var tombs = mergeTombstones(base.tombstones, incoming.tombstones);
+  var out = normalizeDb({});
+  out.version = Math.max(base.version || 1, incoming.version || 1);
+  out.tombstones = tombs;
+  out.meta = Object.assign({}, base.meta || {}, incoming.meta || {});
+  var ta = recTime(base.meta), tb = recTime(incoming.meta);
+  if (tb > ta) out.meta = Object.assign({}, base.meta || {}, incoming.meta || {});
+  else out.meta = Object.assign({}, incoming.meta || {}, base.meta || {});
+  var ls = recTime({ updatedAt: (base.meta && base.meta.lastSaved) || "" });
+  var ls2 = recTime({ updatedAt: (incoming.meta && incoming.meta.lastSaved) || "" });
+  out.meta.lastSaved = ls2 > ls ? incoming.meta.lastSaved : (base.meta && base.meta.lastSaved) || out.meta.lastSaved;
+  // displayName is personal; caller restores it
+  SYNC_COLLECTIONS.forEach(function (col) {
+    out[col] = mergeRecList(base[col], incoming[col], col, tombs).map(function (r) {
+      return applyNestedTombs(r, col, tombs);
+    });
+  });
+  return out;
+}
+
+function ensureTombstones() {
+  if (!db.tombstones) db.tombstones = [];
+}
+
+function removeById(col, id, parentId) {
+  ensureTombstones();
+  db.tombstones.push({
+    collection: col,
+    id: id,
+    parentId: parentId || "",
+    deletedAt: nowISO(),
+    deletedBy: currentActor()
+  });
+  if (parentId && col.indexOf(".") >= 0) {
+    var parentCol = col.split(".")[0];
+    var child = col.split(".")[1];
+    var parent = (db[parentCol] || []).find(function (x) { return x.id === parentId; });
+    if (parent && parent[child]) {
+      parent[child] = parent[child].filter(function (r) { return r.id !== id; });
+      touch(parent);
+    }
+    return;
+  }
+  db[col] = (db[col] || []).filter(function (x) { return x.id !== id; });
+}
+
+function tombstoneAllIn(col, pred) {
+  (db[col] || []).slice().forEach(function (r) {
+    if (!pred || pred(r)) removeById(col, r.id);
+  });
+}
+
+function modalOpen() {
+  return !!document.querySelector(".mask");
+}
+
+function adoptRemote(incoming, rev, etag, opts) {
+  opts = opts || {};
+  if (modalOpen() && !opts.force) {
+    syncState.pendingRemote = { data: incoming, rev: rev, etag: etag };
+    setSyncStatus("stale", "有更新，关闭当前窗口后将合并");
+    return;
+  }
+  var localName = currentActor();
+  var localDisplay = (prefs.displayName || (db && db.meta && db.meta.displayName) || localName);
+  var merged = mergeDb(db, incoming);
+  merged.meta = merged.meta || {};
+  merged.meta.displayName = localDisplay;
+  db = normalizeDb(merged);
+  if (typeof rev === "number") syncState.rev = rev;
+  if (etag) syncState.etag = etag;
+  persist(false);
+  refreshSavedClock();
+  if (!opts.silentRender) render();
+}
+
+function flushPendingRemote() {
+  if (syncState.pendingRemote) {
+    var p = syncState.pendingRemote;
+    syncState.pendingRemote = null;
+    adoptRemote(p.data, p.rev, p.etag, { force: true, silentRender: false });
+  }
+}
+
+function authHeaders() {
+  var h = { "Content-Type": "application/json", "X-Workbench-Token": prefs.token || "" };
+  if (syncState.etag) h["If-Match"] = syncState.etag;
+  else if (syncState.rev) h["If-Match"] = 'W/"rev-' + syncState.rev + '"';
+  return h;
+}
+
+function schedulePush() {
+  if (!isTeam()) return;
+  clearTimeout(syncState.pushTimer);
+  syncState.pushTimer = setTimeout(function () { pushToServer(); }, 400);
+}
+
+async function pushToServer() {
+  if (!isTeam()) return;
+  var url = teamApi("/api/sync");
+  if (!url || !prefs.token) {
+    setSyncStatus("error", "未填写服务地址或口令");
+    return;
+  }
+  if (syncState.pushing) { syncState.pushAgain = true; return; }
+  if (modalOpen()) { syncState.pushAgain = true; return; }
+  if (syncState.pendingRemote) flushPendingRemote();
+  syncState.pushing = true;
+  setSyncStatus("pending", "正在提交改动");
+  var payload = {
+    baseRev: syncState.rev || 0,
+    actor: currentActor(),
+    data: db
+  };
+  try {
+    var res = await fetch(url, { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
+    if (res.status === 401) {
+      setSyncStatus("error", "口令不正确，服务器未接受本次改动。改动已保存在本机缓存。");
+      toast("同步失败：口令不正确", "err");
+      return;
+    }
+    if (!res.ok) {
+      var msg = "服务器返回 " + res.status;
+      try { var j = await res.json(); if (j && j.error) msg = j.error; } catch (e2) {}
+      setSyncStatus("error", msg + "。改动已保存在本机缓存，稍后会重试。");
+      return;
+    }
+    var body = await res.json();
+    if (body && body.data) {
+      var hadStale = !!body.stale;
+      var nConf = (body.conflicts && body.conflicts.length) || 0;
+      adoptRemote(body.data, body.rev, body.etag || "", { force: true, silentRender: false });
+      var note = "共用数据已更新";
+      if (hadStale || nConf) {
+        note = nConf ? ("已同步，" + nConf + " 条记录按较新时间合并") : "已同步他人同时提交的改动";
+        toast(note, "ok");
+      }
+      syncState.lastOkAt = nowISO();
+      setSyncStatus("ok", note);
+    } else {
+      setSyncStatus("ok", "已提交");
+    }
+  } catch (e) {
+    setSyncStatus("error", "服务暂时连不上，改动已保存在本机缓存，将自动重试。");
+  } finally {
+    syncState.pushing = false;
+    if (syncState.pushAgain) {
+      syncState.pushAgain = false;
+      schedulePush();
+    }
+  }
+}
+
+async function pullFromServer(initial) {
+  if (!isTeam()) return;
+  var url = teamApi("/api/data");
+  if (!url || !prefs.token) {
+    setSyncStatus("error", "未填写服务地址或口令");
+    return false;
+  }
+  if (initial) setSyncStatus("connecting", "正在连接团队服务");
+  try {
+    var headers = authHeaders();
+    if (!initial && syncState.etag) headers["If-None-Match"] = syncState.etag;
+    var res = await fetch(url, { method: "GET", headers: headers });
+    if (res.status === 304) {
+      if (syncState.status === "error" || syncState.status === "connecting") setSyncStatus("ok", "已同步");
+      return true;
+    }
+    if (res.status === 401) {
+      setSyncStatus("error", "口令不正确。");
+      if (initial) toast("口令不正确，无法加入团队数据。", "err");
+      return false;
+    }
+    if (!res.ok) {
+      setSyncStatus("error", "拉取失败（" + res.status + "），本机缓存仍保留。");
+      return false;
+    }
+    var body = await res.json();
+    if (!body || !body.data) {
+      setSyncStatus("error", "服务器返回数据不完整。");
+      return false;
+    }
+    var before = JSON.stringify(db);
+    adoptRemote(body.data, body.rev, body.etag || ('W/"rev-' + body.rev + '"'), { force: !modalOpen(), silentRender: false });
+    syncState.lastOkAt = nowISO();
+    if (initial) {
+      setSyncStatus("ok", "已接入团队共用数据");
+      toast("已接入团队同步", "ok");
+      schedulePush();
+    } else {
+      var changed = JSON.stringify(db) !== before;
+      setSyncStatus(syncState.pendingRemote ? "stale" : "ok", changed ? "已同步他人修改" : "已同步");
+      if (changed && !modalOpen()) { /* already rendered in adopt */ }
+    }
+    return true;
+  } catch (e) {
+    setSyncStatus("error", "服务暂时连不上，本机缓存仍保留，将自动重试。");
+    if (initial) toast("暂时连不上团队服务，已改用本机缓存。", "err");
+    return false;
+  }
+}
+
+function startTeamSync() {
+  stopTeamSync();
+  if (!prefs.serverUrl || !prefs.token) {
+    setSyncStatus("error", "请先在设置中填写服务地址和口令");
+    return;
+  }
+  pullFromServer(true);
+  syncState.pullTimer = setInterval(function () { pullFromServer(false); }, prefs.pollMs || 4000);
+}
+
+function stopTeamSync() {
+  if (syncState.pullTimer) { clearInterval(syncState.pullTimer); syncState.pullTimer = null; }
+  if (syncState.pushTimer) { clearTimeout(syncState.pushTimer); syncState.pushTimer = null; }
+}
+
+async function probeTeamServer() {
+  if (!/^https?:$/i.test(location.protocol) || !location.host) return;
+  try {
+    var res = await fetch(location.origin + "/api/health", { method: "GET" });
+    if (!res.ok) return;
+    var j = await res.json();
+    if (j && j.service === "hq-workbench" && !isTeam()) {
+      var bar = document.getElementById("team-hint");
+      // banner in overview via render; store flag
+      prefs._detectedServer = location.origin;
+      if (!prefs.serverUrl) prefs.serverUrl = location.origin;
+    }
+  } catch (e) {}
+}
+
+async function applyTeamSettingsFromForm() {
+  var modeEl = document.querySelector('input[name="sync-mode"]:checked');
+  var mode = modeEl ? modeEl.value : "local";
+  var url = (document.getElementById("set-server") && document.getElementById("set-server").value || "").trim().replace(/\/+$/, "");
+  var token = (document.getElementById("set-token") && document.getElementById("set-token").value || "").trim();
+  var name = (document.getElementById("set-name") && document.getElementById("set-name").value || "").trim();
+  if (name) {
+    prefs.displayName = name;
+    if (db && db.meta) db.meta.displayName = name;
+  }
+  var sub = document.getElementById("set-sub");
+  if (sub && db && db.meta) {
+    db.meta.orgSubtitle = sub.value.trim() || "企业后勤";
+    touch(db.meta);
+  }
+  if (mode === "team") {
+    if (!url) { toast("请填写团队服务地址，例如 http://192.168.1.8:8787", "err"); return; }
+    if (!token) { toast("请填写访问口令", "err"); return; }
+    prefs.mode = "team";
+    prefs.serverUrl = url;
+    prefs.token = token;
+    savePrefs();
+    persist(false);
+    render();
+    startTeamSync();
+  } else {
+    prefs.mode = "local";
+    if (url) prefs.serverUrl = url;
+    if (token) prefs.token = token;
+    savePrefs();
+    stopTeamSync();
+    setSyncStatus("off", "");
+    persist(true);
+    render();
+    toast("已切换为仅本机，数据保存在当前浏览器。", "ok");
+  }
+}
+
+
+
+function refreshSavedClock() {
+  var t = "—";
+  if (db && db.meta && db.meta.lastSaved) {
+    try {
+      t = nowTimeStr(new Date(db.meta.lastSaved));
+    } catch (e) { t = "—"; }
+  }
+  var a = document.getElementById("side-saved");
+  var b = document.getElementById("top-saved");
+  if (a) a.textContent = t;
+  if (b) b.textContent = t;
+}
+
+function hasSamples() {
+  var keys = ["tasks","materials","meetings","rooms","procurements","assets","propertyItems","vehicles","trips"];
+  return keys.some(function (k) {
+    return (db[k] || []).some(function (x) { return x.isSample; });
+  });
+}
+
+function countSamples() {
+  var n = 0;
+  ["tasks","materials","meetings","rooms","procurements","assets","propertyItems","vehicles","trips"].forEach(function (k) {
+    (db[k] || []).forEach(function (x) { if (x.isSample) n++; });
+  });
+  return n;
+}
+
+function clearSamples() {
+  ["tasks","materials","meetings","rooms","procurements","assets","propertyItems","vehicles","trips"].forEach(function (k) {
+    (db[k] || []).slice().forEach(function (x) { if (x.isSample) removeById(k, x.id); });
+  });
+  db.meetings.forEach(function (m) {
+    (m.resolutions || []).slice().forEach(function (r) {
+      if (r.isSample) removeById("meetings.resolutions", r.id, m.id);
+    });
+  });
+  db.meta.samplesCleared = true;
+  touch(db.meta);
+  saveAndRender();
+  toast("已清空示例数据，可以开始真实使用。", "ok");
+}
+
+/* ---------- queries ---------- */
+function openTasks() {
+  return db.tasks.filter(function (t) { return t.status !== "已办结" && t.status !== "已归档"; });
+}
+
+function badgeCounts() {
+  var today = todayStr();
+  var tasks = openTasks().length;
+  var procure = db.procurements.filter(function (p) {
+    if (p.type === "payment") return p.status === "待付款";
+    if (p.type === "demand") return p.status === "拟定中" || p.status === "已报送";
+    if (p.type === "contract") return p.status === "起草中" || p.status === "即将到期";
+    return false;
+  }).length;
+  var assets = db.assets.filter(function (a) {
+    var diff = (a.inventories || []).some(function (i) { return i.result === "盘盈" || i.result === "盘亏"; });
+    return a.status === "维修中" || a.status === "待报废" || diff;
+  }).length;
+  var property = db.propertyItems.filter(function (p) { return isOpenStatus(p.status, ["已办结", "已归档", "已取消"]); }).length;
+  var fleet = db.trips.filter(function (t) { return t.status === "待派" || t.status === "已派" || t.status === "进行中"; }).length;
+  var materials = db.materials.filter(function (m) { return m.status !== "已办结" && m.status !== "已归档"; }).length;
+  var meetings = 0;
+  db.meetings.forEach(function (m) {
+    (m.resolutions || []).forEach(function (r) {
+      if (r.status !== "已落实") meetings++;
+    });
+    if (m.status === "待召开") meetings++;
+  });
+  return { tasks: tasks, procure: procure, assets: assets, property: property, fleet: fleet, materials: materials, meetings: meetings };
+}
+
+function metricNums() {
+  var ot = openTasks();
+  var lead = ot.filter(function (t) { return t.type === "负责人交办"; }).length;
+  var dueSoon = 0, overdue = 0;
+  ot.forEach(function (t) {
+    var d = daysUntil(t.dueDate);
+    if (d == null) return;
+    if (d < 0) overdue++;
+    else if (d >= 1 && d <= 3) dueSoon++;
+  });
+  var pendMat = db.materials.filter(function (m) { return m.status !== "已办结" && m.status !== "已归档"; }).length;
+  var reso = 0;
+  db.meetings.forEach(function (m) {
+    (m.resolutions || []).forEach(function (r) { if (r.status !== "已落实") reso++; });
+  });
+  var coord = ot.filter(function (t) { return t.status === "待协调"; }).length;
+  var week = weekRange();
+  var doneWeek = db.tasks.filter(function (t) {
+    return (t.status === "已办结" || t.status === "已归档") && inRange(t.finishedAt || t.updatedAt, week);
+  }).length;
+  return {
+    doing: ot.length,
+    lead: lead,
+    dueSoon: dueSoon,
+    pendMat: pendMat,
+    reso: reso,
+    coord: coord,
+    overdue: overdue,
+    doneWeek: doneWeek
+  };
+}
+
+function reminderItems() {
+  var items = [];
+  function push(kind, id, title, owner, due, status, page) {
+    var d = daysUntil(due);
+    if (d == null) return;
+    if (d > 3) return;
+    items.push({ kind: kind, id: id, title: title, owner: owner, due: due, status: status, days: d, page: page });
+  }
+  openTasks().forEach(function (t) {
+    push("事项", t.id, t.title, memberName(t.ownerId), t.dueDate, t.status, "tasks");
+  });
+  db.materials.filter(function (m) { return m.status !== "已办结" && m.status !== "已归档"; }).forEach(function (m) {
+    push("材料", m.id, m.title, memberName(m.ownerId), m.dueDate, m.status, "materials");
+  });
+  db.propertyItems.filter(function (p) { return isOpenStatus(p.status, ["已办结", "已归档", "已取消"]); }).forEach(function (p) {
+    push("现场", p.id, p.title, memberName(p.ownerId), p.dueDate, p.status, "property");
+  });
+  db.procurements.filter(function (p) { return p.type === "payment" && p.status === "待付款"; }).forEach(function (p) {
+    push("付款", p.id, p.title, memberName(p.ownerId), p.dueDate, p.status, "procure");
+  });
+  db.meetings.forEach(function (m) {
+    (m.resolutions || []).forEach(function (r) {
+      if (r.status !== "已落实") push("决议", r.id, r.content, memberName(r.ownerId), r.dueDate, r.status, "meetings");
+    });
+  });
+  items.sort(function (a, b) { return a.days - b.days; });
+  return items;
+}
+
+
+/* ---------- toast / modal ---------- */
+function toast(msg, kind) {
+  var box = document.getElementById("toasts");
+  var el = document.createElement("div");
+  el.className = "toast " + (kind || "");
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(function () { el.remove(); }, 2800);
+}
+
+function closeModal() {
+  var m = document.querySelector(".mask");
+  if (m) m.remove();
+  if (typeof flushPendingRemote === "function") {
+    flushPendingRemote();
+    if (isTeam() && syncState.pushAgain) { syncState.pushAgain = false; schedulePush(); }
+  }
+}
+
+function openModal(opts) {
+  closeModal();
+  var mask = document.createElement("div");
+  mask.className = "mask";
+  mask.innerHTML = '<div class="modal ' + (opts.wide ? "wide" : "") + '" role="dialog" aria-modal="true">' +
+    '<div class="modal-hd"><h2>' + escapeHtml(opts.title || "") + '</h2>' +
+    '<button class="icon-btn" data-close="1" aria-label="关闭">✕</button></div>' +
+    '<div class="modal-bd">' + (opts.body || "") + '</div>' +
+    '<div class="modal-ft">' + (opts.foot || "") + '</div></div>';
+  document.body.appendChild(mask);
+  mask.addEventListener("click", function (e) {
+    if (e.target === mask || e.target.getAttribute("data-close")) closeModal();
+  });
+  return mask;
+}
+
+function confirmDlg(title, message, okText, danger) {
+  return new Promise(function (resolve) {
+    var foot = '<button class="btn btn-ghost" data-act="no">取消</button>' +
+      '<button class="btn ' + (danger ? "btn-danger" : "btn-primary") + '" data-act="yes">' + escapeHtml(okText || "确定") + '</button>';
+    var mask = openModal({ title: title, body: '<p style="margin:8px 0 0;line-height:1.7">' + message + '</p>', foot: foot });
+    mask.querySelector(".modal-ft").addEventListener("click", function (e) {
+      var a = e.target.getAttribute("data-act");
+      if (a === "yes") { closeModal(); resolve(true); }
+      if (a === "no") { closeModal(); resolve(false); }
+    });
+  });
+}
+
+function fieldHtml(f, val) {
+  var id = "f_" + f.name;
+  var lab = '<div class="fg' + (f.span === 2 ? '" style="grid-column:1/-1"' : '"') + '><label for="' + id + '">' + escapeHtml(f.label) + (f.required ? " *" : "") + '</label>';
+  var v = val == null ? (f.value != null ? f.value : "") : val;
+  var html = "";
+  if (f.type === "textarea") {
+    html = '<textarea id="' + id + '" name="' + f.name + '" ' + (f.required ? "required" : "") + ' placeholder="' + escapeHtml(f.placeholder || "") + '">' + escapeHtml(v) + '</textarea>';
+  } else if (f.type === "select") {
+    html = '<select id="' + id + '" name="' + f.name + '">';
+    (f.options || []).forEach(function (o) {
+      var ov = typeof o === "object" ? o.value : o;
+      var ol = typeof o === "object" ? o.label : o;
+      html += '<option value="' + escapeHtml(ov) + '"' + (String(v) === String(ov) ? " selected" : "") + '>' + escapeHtml(ol) + '</option>';
+    });
+    html += '</select>';
+  } else if (f.type === "member") {
+    html = '<select id="' + id + '" name="' + f.name + '">';
+    if (!f.required) html += '<option value="">（未指定）</option>';
+    db.members.forEach(function (m) {
+      html += '<option value="' + escapeHtml(m.id) + '"' + (v === m.id ? " selected" : "") + '>' + escapeHtml(m.name) + '</option>';
+    });
+    html += '</select>';
+  } else if (f.type === "members") {
+    var chosen = Array.isArray(v) ? v : [];
+    html = '<div class="checks">';
+    db.members.forEach(function (m) {
+      html += '<label><input type="checkbox" name="' + f.name + '" value="' + escapeHtml(m.id) + '"' + (chosen.indexOf(m.id) >= 0 ? " checked" : "") + '> ' + escapeHtml(m.name) + '</label>';
+    });
+    html += '</div>';
+  } else if (f.type === "checkbox") {
+    html = '<label style="font-weight:500"><input type="checkbox" id="' + id + '" name="' + f.name + '"' + (v ? " checked" : "") + '> ' + escapeHtml(f.checkLabel || "是") + '</label>';
+  } else if (f.type === "range") {
+    html = '<div class="range-row"><input type="range" id="' + id + '" name="' + f.name + '" min="0" max="100" step="5" value="' + escapeHtml(v || 0) + '"><span data-range-out>' + escapeHtml(v || 0) + '%</span></div>';
+  } else {
+    html = '<input id="' + id + '" name="' + f.name + '" type="' + (f.type || "text") + '" value="' + escapeHtml(v) + '" ' + (f.required ? "required" : "") + ' placeholder="' + escapeHtml(f.placeholder || "") + '"' + (f.step ? ' step="' + f.step + '"' : "") + '>';
+  }
+  if (f.hint) html += '<div class="hint">' + f.hint + '</div>';
+  return lab + html + '</div>';
+}
+
+function readForm(form, fields) {
+  var out = {};
+  fields.forEach(function (f) {
+    if (f.type === "members") {
+      out[f.name] = Array.prototype.map.call(form.querySelectorAll('[name="' + f.name + '"]:checked'), function (el) { return el.value; });
+    } else if (f.type === "checkbox") {
+      var el = form.querySelector('[name="' + f.name + '"]');
+      out[f.name] = !!(el && el.checked);
+    } else if (f.type === "number") {
+      var eln = form.querySelector('[name="' + f.name + '"]');
+      out[f.name] = eln && eln.value !== "" ? Number(eln.value) : "";
+    } else if (f.type === "range") {
+      var elr = form.querySelector('[name="' + f.name + '"]');
+      out[f.name] = elr ? Number(elr.value) : 0;
+    } else {
+      var eli = form.querySelector('[name="' + f.name + '"]');
+      out[f.name] = eli ? eli.value.trim() : "";
+    }
+  });
+  return out;
+}
+
+function openForm(opts) {
+  var fields = opts.fields || [];
+  var rec = opts.record || {};
+  var body = '<form id="entity-form"><div class="form-grid">';
+  fields.forEach(function (f) { body += fieldHtml(f, rec[f.name]); });
+  body += '</div></form>';
+  if (opts.note) body = '<div class="note">' + opts.note + '</div>' + body;
+  var foot = '<button class="btn btn-ghost" data-close="1">取消</button><button class="btn btn-primary" id="form-ok">' + escapeHtml(opts.okText || "保存") + '</button>';
+  var mask = openModal({ title: opts.title, body: body, foot: foot, wide: opts.wide });
+  var form = mask.querySelector("#entity-form");
+  var range = form.querySelector("input[type=range]");
+  if (range) {
+    range.addEventListener("input", function () {
+      var o = form.querySelector("[data-range-out]");
+      if (o) o.textContent = range.value + "%";
+    });
+  }
+  mask.querySelector("#form-ok").addEventListener("click", function () {
+    if (form.reportValidity && !form.reportValidity()) return;
+    var data = readForm(form, fields);
+    if (opts.validate) {
+      var err = opts.validate(data);
+      if (err) { toast(err, "err"); return; }
+    }
+    opts.onSave(data);
+    closeModal();
+  });
+}
+
+/* ---------- shared bits ---------- */
+function sampleBanner() {
+  if (!hasSamples()) return "";
+  return '<div class="banner warn"><span>当前含有 <strong>' + countSamples() + '</strong> 条示例数据，仅供熟悉界面，不是真实待办。</span>' +
+    '<button class="btn btn-sm btn-danger" id="clear-samples">清空示例数据</button></div>';
+}
+
+function emptyBox(text, sub) {
+  return '<div class="empty"><strong>' + escapeHtml(text) + '</strong>' + (sub ? '<br>' + escapeHtml(sub) : "") + '</div>';
+}
+
+function typeDot(type) {
+  var cls = "t-other";
+  if (type === "负责人交办") cls = "t-lead";
+  else if (type === "临时") cls = "t-temp";
+  else if (type === "例行") cls = "t-routine";
+  else if (type === "会议决议") cls = "t-meet";
+  return '<span class="type-dot ' + cls + '"><i></i>' + escapeHtml(type || "其他") + '</span>';
+}
+
+function statusSpan(st) {
+  var cls = "st-todo";
+  if (st === "办理中" || st === "落实中" || st === "已派" || st === "履行中" || st === "已报送") cls = "st-doing";
+  else if (st === "待确认" || st === "待审核" || st === "即将到期" || st === "拟定中") cls = "st-wait";
+  else if (st === "待协调" || st === "待付款" || st === "维修中" || st === "待派") cls = "st-coord";
+  else if (st === "已办结" || st === "已落实" || st === "已完成" || st === "已付款" || st === "已召开" || st === "相符") cls = "st-done";
+  else if (st === "已归档" || st === "已结束" || st === "已取消" || st === "已终止（记录）") cls = "st-arch";
+  else if (String(st).indexOf("逾期") >= 0 || st === "待报废" || st === "盘亏") cls = "st-late";
+  return '<span class="st ' + cls + '">' + escapeHtml(st || "—") + '</span>';
+}
+
+function sampleTag(rec) {
+  return rec && rec.isSample ? '<span class="tag tag-demo">示例</span>' : "";
+}
+
+function go(page, extra) {
+  ui.page = page;
+  if (extra) {
+    if (extra.tab) ui.tab[page] = extra.tab;
+    if (extra.q) ui.q[page] = extra.q;
+  }
+  try { history.replaceState(null, "", "#" + page); } catch (e) {}
+  if (window.innerWidth <= 980) {
+    ui.sidebarOpen = false;
+  }
+  render();
+}
+
+function filtState(page, key, fallback) {
+  ui.filter[page] = ui.filter[page] || {};
+  if (ui.filter[page][key] == null) ui.filter[page][key] = fallback == null ? "" : fallback;
+  return ui.filter[page][key];
+}
+
+/* ---------- pages ---------- */
+function renderNav() {
+  var counts = badgeCounts();
+  var html = "";
+  PAGES.forEach(function (p) {
+    var active = ui.page === p.id ? " active" : "";
+    var b = "";
+    if (p.badge && counts[p.badge]) b = '<span class="badge">' + counts[p.badge] + '</span>';
+    html += '<button class="nav-item' + active + '" data-page="' + p.id + '">' + ICONS[p.icon] + '<span class="label">' + p.name + '</span>' + b + '</button>';
+  });
+  document.getElementById("nav").innerHTML = html;
+  document.getElementById("sidebar").classList.toggle("open", !!ui.sidebarOpen);
+  document.getElementById("scrim").classList.toggle("show", !!ui.sidebarOpen && window.innerWidth <= 980);
+}
+
+function renderHeader() {
+  var name = currentActor();
+  document.getElementById("hello-name").textContent = name + "，" + greetWord();
+  document.getElementById("hello-date").textContent = formatCNDate();
+  refreshSavedClock();
+  refreshSyncChrome();
+}
+
+function renderOverview() {
+  var m = metricNums();
+  function card(num, label, ico, cls) {
+    var c = "metric-num" + (cls ? " " + cls : "");
+    if (!cls && num === 0 && (label.indexOf("逾期") >= 0 || label.indexOf("临期") >= 0 || label.indexOf("待") >= 0)) c += " mute";
+    if (label.indexOf("逾期") >= 0 && num > 0) c = "metric-num danger";
+    if (label.indexOf("临期") >= 0 && num > 0) c = "metric-num warn";
+    if (label.indexOf("已办结") >= 0 && num > 0) c = "metric-num ok";
+    return '<div class="metric"><div class="' + c + '">' + num + '</div><div class="metric-label">' + label + '</div><div class="metric-ico">' + ICONS[ico] + '</div></div>';
+  }
+  var keyTasks = openTasks().filter(function (t) { return t.isKey; }).slice().sort(function (a, b) { return (daysUntil(a.dueDate) == null ? 999 : daysUntil(a.dueDate)) - (daysUntil(b.dueDate) == null ? 999 : daysUntil(b.dueDate)); });
+  var prog = "";
+  if (!keyTasks.length) {
+    prog = emptyBox("暂无重点事项", "可在「事项督办」中将事项标记为「重点」。");
+  } else {
+    prog = '<div class="prog-list">';
+    keyTasks.forEach(function (t) {
+      var due = dueLabel(t.dueDate);
+      prog += '<div class="prog-item">' +
+        '<div><h3>' + escapeHtml(t.title) + sampleTag(t) + '</h3>' +
+        '<div class="prog-meta">' + typeDot(t.type) +
+        (t.dept ? '<span>责任部门：' + escapeHtml(t.dept) + '</span>' : "") +
+        '<span>责任人：' + escapeHtml(memberName(t.ownerId)) + '</span>' +
+        '<span>截止：' + escapeHtml(t.dueDate || "—") + '</span></div></div>' +
+        '<div class="prog-right">' +
+        (due ? '<span class="due-pill ' + due.cls + '"><span class="dot"></span>' + due.text + '</span>' : "") +
+        '<span class="pct">' + (t.progress || 0) + '%</span>' +
+        '<span class="track"><i style="width:' + (t.progress || 0) + '%"></i></span></div></div>';
+    });
+    prog += '</div>';
+  }
+  var rem = reminderItems();
+  var today = rem.filter(function (x) { return x.days === 0; });
+  var soon = rem.filter(function (x) { return x.days >= 1 && x.days <= 3; });
+  var over = rem.filter(function (x) { return x.days < 0; });
+  function remList(arr) {
+    if (!arr.length) return "";
+    return arr.map(function (x) {
+      return '<div class="remind-item"><h4>' + escapeHtml(x.title) + '</h4><p>类型：' + escapeHtml(x.kind) + '　责任人：' + escapeHtml(x.owner) + '　截止：' + escapeHtml(x.due) + '　状态：' + escapeHtml(x.status) + '</p></div>';
+    }).join("");
+  }
+  var remHtml = "";
+  if (!rem.length) remHtml = emptyBox("近几日暂无临期或逾期事项");
+  else {
+    if (over.length) remHtml += '<div class="remind-group"><div class="remind-hd over"><span class="mark"></span>已逾期</div>' + remList(over) + '</div>';
+    if (today.length) remHtml += '<div class="remind-group"><div class="remind-hd today"><span class="mark"></span>今日到期</div>' + remList(today) + '</div>';
+    if (soon.length) remHtml += '<div class="remind-group"><div class="remind-hd soon"><span class="mark"></span>1至3天内到期</div>' + remList(soon) + '</div>';
+  }
+  var pendMats = db.materials.filter(function (m) { return m.status === "待收集" || m.status === "办理中" || m.status === "待审核"; });
+  var coords = openTasks().filter(function (t) { return t.status === "待协调"; });
+  var matHtml = pendMats.length ? '<div class="list">' + pendMats.map(function (m) {
+    return '<div class="remind-item"><h4>' + escapeHtml(m.title) + sampleTag(m) + '</h4><p>责任人：' + escapeHtml(memberName(m.ownerId)) + '　状态：' + escapeHtml(m.status) + (m.dueDate ? '　截止：' + escapeHtml(m.dueDate) : "") + '</p></div>';
+  }).join("") + '</div>' : emptyBox("暂无待办材料");
+  var coordHtml = coords.length ? '<div class="list">' + coords.map(function (t) {
+    return '<div class="remind-item"><h4>' + escapeHtml(t.title) + sampleTag(t) + '</h4><p>责任人：' + escapeHtml(memberName(t.ownerId)) + '　截止：' + escapeHtml(t.dueDate || "—") + '</p></div>';
+  }).join("") + '</div>' : emptyBox("暂无待协调问题");
+
+  return sampleBanner() +
+    '<section class="panel"><div class="panel-hd"><h2 class="panel-title">后勤总览</h2></div>' +
+    '<p class="panel-sub">事项闭环、采购合同记录、现场保障、会议落实与材料办理</p>' +
+    '<div class="metrics">' +
+    card(m.doing, "进行中事项", "diamond") +
+    card(m.lead, "负责人交办", "flag") +
+    card(m.dueSoon, "临期事项", "clock", m.dueSoon ? "warn" : "") +
+    card(m.pendMat, "待办材料", "doc") +
+    card(m.reso, "待落实会议决议", "calendar") +
+    card(m.coord, "待协调问题", "hand") +
+    card(m.overdue, "已逾期事项", "alert") +
+    card(m.doneWeek, "本周已办结事项", "check") +
+    '</div></section>' +
+    '<section class="panel"><h2 class="panel-title"><span class="bar"></span>重点事项进度</h2>' +
+    '<div style="height:10px"></div>' + prog + '</section>' +
+    '<section class="panel"><h2 class="panel-title"><span class="bar"></span>临期与逾期提醒</h2>' +
+    '<div style="height:10px"></div>' + remHtml + '</section>' +
+    '<div class="two-col">' +
+    '<section class="panel tight"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>待办材料</h2>' +
+    '<button class="linkish" data-page="materials">去处理 ›</button></div>' + matHtml + '</section>' +
+    '<section class="panel tight"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>待协调问题</h2>' +
+    '<button class="linkish" data-page="tasks">去处理 ›</button></div>' + coordHtml + '</section></div>';
+}
+
+function filterBar(page, controls) {
+  var html = '<div class="toolbar">';
+  controls.forEach(function (c) {
+    if (c.type === "search") {
+      html += '<input class="search" data-filt="' + c.key + '" placeholder="' + escapeHtml(c.placeholder || "搜索") + '" value="' + escapeHtml(filtState(page, c.key, "")) + '">';
+    } else if (c.type === "select") {
+      html += '<select class="filt" data-filt="' + c.key + '">';
+      (c.options || []).forEach(function (o) {
+        var ov = typeof o === "object" ? o.value : o;
+        var ol = typeof o === "object" ? o.label : o;
+        html += '<option value="' + escapeHtml(ov) + '"' + (filtState(page, c.key, "") === ov ? " selected" : "") + '>' + escapeHtml(ol) + '</option>';
+      });
+      html += '</select>';
+    }
+  });
+  html += '<div class="sp"></div>';
+  if (arguments[2]) html += arguments[2];
+  html += '</div>';
+  return html;
+}
+
+function matchQ(text, q) {
+  if (!q) return true;
+  return String(text || "").toLowerCase().indexOf(String(q).toLowerCase()) >= 0;
+}
+
+function renderTasks() {
+  var owner = filtState("tasks", "owner", "");
+  var status = filtState("tasks", "status", "");
+  var type = filtState("tasks", "type", "");
+  var overdue = filtState("tasks", "overdue", "");
+  var q = filtState("tasks", "q", "");
+  var list = db.tasks.filter(function (t) {
+    if (owner && t.ownerId !== owner) return false;
+    if (status && t.status !== status) return false;
+    if (type && t.type !== type) return false;
+    if (overdue === "1") {
+      var d = daysUntil(t.dueDate);
+      if (!(d != null && d < 0 && t.status !== "已办结" && t.status !== "已归档")) return false;
+    }
+    if (overdue === "open" && (t.status === "已办结" || t.status === "已归档")) return false;
+    var blob = t.title + " " + t.remark + " " + memberName(t.ownerId) + " " + (t.dept || "");
+    if (!matchQ(blob, q)) return false;
+    return true;
+  }).slice().sort(function (a, b) {
+    var da = daysUntil(a.dueDate), db_ = daysUntil(b.dueDate);
+    if (da == null) da = 9999;
+    if (db_ == null) db_ = 9999;
+    return da - db_;
+  });
+  var ownerOpts = [{ value: "", label: "全部责任人" }].concat(db.members.map(function (m) { return { value: m.id, label: m.name }; }));
+  var stOpts = [{ value: "", label: "全部状态" }, { value: "open", label: "未办结" }].concat(TASK_STATUSES.map(function (s) { return s; }));
+  // wait, overdue filter is separate; I'll put 未办结 in overdue select? Better a status + overdue.
+  stOpts = [{ value: "", label: "全部状态" }].concat(TASK_STATUSES);
+  var typeOpts = [{ value: "", label: "全部类型" }].concat(TASK_TYPES);
+  var ovOpts = [{ value: "", label: "全部期限" }, { value: "1", label: "仅看逾期" }, { value: "open", label: "仅看未办结" }];
+  var bar = filterBar("tasks", [
+    { type: "search", key: "q", placeholder: "搜索标题、备注、责任人" },
+    { type: "select", key: "owner", options: ownerOpts },
+    { type: "select", key: "status", options: stOpts },
+    { type: "select", key: "type", options: typeOpts },
+    { type: "select", key: "overdue", options: ovOpts }
+  ], '<button class="btn btn-primary" data-new="task">+ 新建事项</button>');
+  var body = "";
+  if (!list.length) body = emptyBox("暂无符合条件的事项", "可以调整筛选，或点击右上角新建事项。");
+  else {
+    body = '<div class="list">';
+    list.forEach(function (t) {
+      var due = dueLabel(t.dueDate);
+      var helpers = t.helpers && t.helpers.length ? "　协办：" + memberNames(t.helpers) : "";
+      body += '<div class="row-card">' +
+        '<div><h3 class="row-title">' + escapeHtml(t.title) + sampleTag(t) + (t.isKey ? '<span class="tag">重点</span>' : "") + '</h3>' +
+        '<div class="row-meta">' + typeDot(t.type) + statusSpan(t.status) +
+        '<span>责任人：' + escapeHtml(memberName(t.ownerId)) + helpers + '</span>' +
+        (t.dept ? '<span>' + escapeHtml(t.dept) + '</span>' : "") +
+        '<span>截止：' + escapeHtml(t.dueDate || "—") + '</span>' +
+        (due ? '<span class="due-pill ' + due.cls + '"><span class="dot"></span>' + due.text + '</span>' : "") +
+        '<span>进度 ' + (t.progress || 0) + '%</span>' +
+        (t.updatedBy ? '<span>最近改：' + escapeHtml(t.updatedBy) + '</span>' : "") +
+        '</div>' +
+        (t.remark ? '<div class="row-meta" style="margin-top:4px">' + escapeHtml(t.remark) + '</div>' : "") +
+        '</div><div class="row-actions">' +
+        '<button class="btn btn-sm btn-ghost" data-edit-task="' + t.id + '">编辑</button>' +
+        (t.status !== "已办结" && t.status !== "已归档" ? '<button class="btn btn-sm btn-outline" data-finish-task="' + t.id + '">办结</button>' : "") +
+        (t.status !== "已归档" ? '<button class="btn btn-sm btn-ghost" data-arch-task="' + t.id + '">归档</button>' : "") +
+        '<button class="btn btn-sm btn-danger" data-del-task="' + t.id + '">删除</button>' +
+        '</div></div>';
+    });
+    body += '</div>';
+  }
+  return sampleBanner() + '<section class="panel"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>事项督办</h2></div>' +
+    '<p class="panel-sub">用于跟踪负责人交办、例行和临时事项。办结后可归档，便于检索。</p>' + bar + body + '</section>';
+}
+
+function taskFields(rec) {
+  return [
+    { name: "title", label: "标题", type: "text", required: true, span: 2 },
+    { name: "type", label: "类型", type: "select", options: TASK_TYPES, value: (rec && rec.type) || "临时" },
+    { name: "dept", label: "责任部门", type: "select", options: DEPTS, value: (rec && rec.dept) || "企业后勤" },
+    { name: "ownerId", label: "责任人", type: "member", required: true },
+    { name: "helpers", label: "协办", type: "members" },
+    { name: "dueDate", label: "截止日期", type: "date" },
+    { name: "status", label: "状态", type: "select", options: TASK_STATUSES },
+    { name: "progress", label: "进度", type: "range", span: 2 },
+    { name: "isKey", label: "重点事项", type: "checkbox", checkLabel: "在总览「重点事项进度」中显示", span: 2 },
+    { name: "remark", label: "备注", type: "textarea", span: 2 }
+  ];
+}
+
+function editTask(id) {
+  var rec = id ? db.tasks.find(function (t) { return t.id === id; }) : { type: "临时", dept: "企业后勤", ownerId: "m_lead", helpers: [], status: "待办理", progress: 0, isKey: false, dueDate: todayStr() };
+  openForm({
+    title: id ? "编辑事项" : "新建事项",
+    fields: taskFields(rec),
+    record: rec,
+    onSave: function (data) {
+      if (id) {
+        Object.assign(rec, data, { updatedAt: nowISO(), updatedBy: currentActor() });
+        if (data.status === "已办结" && !rec.finishedAt) rec.finishedAt = todayStr();
+        if (data.status === "已归档" && !rec.archivedAt) rec.archivedAt = todayStr();
+      } else {
+        db.tasks.push(Object.assign({ id: uid("task"), isSample: false, createdAt: nowISO(), isKey: !!data.isKey }, data, { updatedAt: nowISO(), finishedAt: data.status === "已办结" ? todayStr() : "" }));
+      }
+      saveAndRender();
+      toast("事项已保存", "ok");
+    }
+  });
+}
+
+async function delTask(id) {
+  var t = db.tasks.find(function (x) { return x.id === id; });
+  if (!t) return;
+  if (!await confirmDlg("删除事项", "确定删除「" + escapeHtml(t.title) + "」？删除后不可恢复。", "删除", true)) return;
+  removeById("tasks", id);
+  saveAndRender();
+  toast("已删除", "ok");
+}
+
+function finishTask(id) {
+  var t = db.tasks.find(function (x) { return x.id === id; });
+  if (!t) return;
+  t.status = "已办结";
+  t.progress = 100;
+  t.finishedAt = todayStr();
+  touch(t);
+  saveAndRender();
+  toast("已办结", "ok");
+}
+
+function archTask(id) {
+  var t = db.tasks.find(function (x) { return x.id === id; });
+  if (!t) return;
+  if (t.status !== "已办结") { t.status = "已办结"; t.progress = 100; t.finishedAt = t.finishedAt || todayStr(); }
+  t.status = "已归档";
+  t.archivedAt = todayStr();
+  touch(t);
+  saveAndRender();
+  toast("已归档", "ok");
+}
+
+
+function renderProcure() {
+  var tab = ui.tab.procure || "demand";
+  var tabs = '<div class="tabs">' +
+    tabBtn("procure", "demand", "采购需求") +
+    tabBtn("procure", "contract", "合同") +
+    tabBtn("procure", "payment", "付款节点") +
+    '</div>';
+  var q = filtState("procure", "q", "");
+  var list = db.procurements.filter(function (p) { return p.type === tab && matchQ((p.title || "") + " " + (p.vendor || "") + " " + (p.contractNo || "") + " " + (p.remark || ""), q); });
+  var addLabel = tab === "demand" ? "+ 新建采购需求" : tab === "contract" ? "+ 新建合同记录" : "+ 新建付款节点";
+  var bar = filterBar("procure", [{ type: "search", key: "q", placeholder: "搜索名称、对方、合同编号" }],
+    '<button class="btn btn-primary" data-new-procure="' + tab + '">' + addLabel + '</button>');
+  var body = "";
+  if (!list.length) body = emptyBox("暂无记录", "可新建记录。金额与付款仅作提醒，不替代审批。");
+  else {
+    body = '<div class="list">';
+    list.forEach(function (p) {
+      var due = dueLabel(p.dueDate);
+      body += '<div class="row-card"><div><h3 class="row-title">' + escapeHtml(p.title) + sampleTag(p) + '</h3>' +
+        '<div class="row-meta">' + statusSpan(p.status) +
+        (p.contractNo ? '<span>编号：' + escapeHtml(p.contractNo) + '</span>' : "") +
+        (p.vendor ? '<span>对方：' + escapeHtml(p.vendor) + '</span>' : "") +
+        '<span class="amt">金额：' + fmtMoney(p.amount) + '</span>' +
+        '<span>经办人：' + escapeHtml(memberName(p.ownerId)) + '</span>' +
+        (p.dueDate ? '<span>' + (tab === "payment" ? "计划付款日：" : "日期：") + escapeHtml(p.dueDate) + '</span>' : "") +
+        (due && (tab === "payment" ? p.status === "待付款" : isOpenStatus(p.status, ["已完成","已取消","已结束","已终止（记录）","已付款"])) ? '<span class="due-pill ' + due.cls + '"><span class="dot"></span>' + due.text + '</span>' : "") +
+        '</div>' + (p.remark ? '<div class="row-meta" style="margin-top:4px">' + escapeHtml(p.remark) + '</div>' : "") +
+        '</div><div class="row-actions">' +
+        '<button class="btn btn-sm btn-ghost" data-edit-procure="' + p.id + '">编辑</button>' +
+        (tab === "payment" && p.status === "待付款" ? '<button class="btn btn-sm btn-outline" data-pay-done="' + p.id + '">记为已付款</button>' : "") +
+        '<button class="btn btn-sm btn-danger" data-del-procure="' + p.id + '">删除</button></div></div>';
+    });
+    body += '</div>';
+  }
+  return sampleBanner() + '<section class="panel"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>采购合同</h2></div>' +
+    '<div class="note">本模块用于采购需求、合同与付款节点的内部记录和到期提醒，<strong>不替代规定的采购、合同及付款审批</strong>，也不存储支付账号或密码。</div>' +
+    tabs + bar + body + '</section>';
+}
+
+function tabBtn(page, id, label) {
+  var cur = ui.tab[page] || defaultTab(page);
+  return '<button class="tab' + (cur === id ? " active" : "") + '" data-tab-page="' + page + '" data-tab="' + id + '">' + escapeHtml(label) + '</button>';
+}
+
+function defaultTab(page) {
+  return { procure: "demand", fleet: "trips", meetings: "meets", assets: "ledger" }[page] || "";
+}
+
+function procureFields(type, rec) {
+  var st = type === "demand" ? DEMAND_STATUSES : type === "contract" ? CONTRACT_STATUSES : PAY_STATUSES;
+  var dateLab = type === "payment" ? "计划付款日" : type === "contract" ? "到期 / 关注日" : "期望完成日";
+  var fields = [
+    { name: "title", label: type === "payment" ? "节点名称" : type === "contract" ? "合同名称" : "需求名称", type: "text", required: true, span: 2 },
+    { name: "amount", label: "金额（元）", type: "number", step: "0.01" },
+    { name: "ownerId", label: "经办人", type: "member", required: true },
+    { name: "vendor", label: "对方 / 供应商", type: "text" },
+    { name: "contractNo", label: "合同编号", type: "text" },
+    { name: "dueDate", label: dateLab, type: "date" },
+    { name: "status", label: "状态", type: "select", options: st }
+  ];
+  if (type === "payment") {
+    var contracts = db.procurements.filter(function (p) { return p.type === "contract"; });
+    var opts = [{ value: "", label: "（不关联）" }].concat(contracts.map(function (c) { return { value: c.id, label: c.title }; }));
+    fields.push({ name: "parentId", label: "关联合同", type: "select", options: opts, span: 2 });
+  }
+  fields.push({ name: "remark", label: "备注", type: "textarea", span: 2, hint: "仅作记录说明，不替代审批。" });
+  return fields;
+}
+
+function editProcure(id, type) {
+  var rec = id ? db.procurements.find(function (p) { return p.id === id; }) : null;
+  type = (rec && rec.type) || type || "demand";
+  rec = rec || { type: type, ownerId: "m_b", status: type === "payment" ? "待付款" : type === "contract" ? "起草中" : "拟定中", amount: "", dueDate: todayStr() };
+  openForm({
+    title: id ? "编辑记录" : (type === "payment" ? "新建付款节点" : type === "contract" ? "新建合同记录" : "新建采购需求"),
+    note: "金额、合同、付款仅作记录与提醒，不替代审批。",
+    fields: procureFields(type, rec),
+    record: rec,
+    onSave: function (data) {
+      if (id) Object.assign(rec, data, { type: type, updatedAt: nowISO() });
+      else db.procurements.push(Object.assign({ id: uid("proc"), type: type, isSample: false, createdAt: nowISO() }, data, { updatedAt: nowISO(), updatedBy: currentActor() }));
+      saveAndRender();
+      toast("已保存", "ok");
+    }
+  });
+}
+
+function renderAssets() {
+  var q = filtState("assets", "q", "");
+  var st = filtState("assets", "status", "");
+  var cat = filtState("assets", "cat", "");
+  var list = db.assets.filter(function (a) {
+    if (st && a.status !== st) return false;
+    if (cat && a.category !== cat) return false;
+    return matchQ(a.name + " " + a.code + " " + a.location + " " + (a.remark || ""), q);
+  });
+  var bar = filterBar("assets", [
+    { type: "search", key: "q", placeholder: "搜索名称、编号、存放位置" },
+    { type: "select", key: "cat", options: [{ value: "", label: "全部类别" }].concat(ASSET_CATS) },
+    { type: "select", key: "status", options: [{ value: "", label: "全部状态" }].concat(ASSET_STATUSES) }
+  ], '<button class="btn btn-primary" data-new="asset">+ 登记资产</button>');
+  var diffs = [];
+  db.assets.forEach(function (a) {
+    (a.inventories || []).forEach(function (i) {
+      if (i.result === "盘盈" || i.result === "盘亏") diffs.push({ asset: a, inv: i });
+    });
+  });
+  var body = "";
+  if (!list.length) body = emptyBox("暂无资产台账", "可登记资产。本台账为辅助记录，不替代正式账务。");
+  else {
+    body = '<div class="list">';
+    list.forEach(function (a) {
+      body += '<div class="row-card"><div><h3 class="row-title">' + escapeHtml(a.name) + sampleTag(a) + '</h3>' +
+        '<div class="row-meta">' + statusSpan(a.status) +
+        '<span>编号：' + escapeHtml(a.code || "—") + '</span>' +
+        '<span>' + escapeHtml(a.category || "") + '</span>' +
+        '<span>位置：' + escapeHtml(a.location || "—") + '</span>' +
+        '<span>保管人：' + escapeHtml(memberName(a.custodianId)) + '</span>' +
+        (a.value !== "" && a.value != null ? '<span class="amt">原值：' + fmtMoney(a.value) + '</span>' : "") +
+        '</div></div><div class="row-actions">' +
+        '<button class="btn btn-sm btn-ghost" data-edit-asset="' + a.id + '">编辑</button>' +
+        '<button class="btn btn-sm btn-outline" data-xfer-asset="' + a.id + '">调拨</button>' +
+        '<button class="btn btn-sm btn-outline" data-inv-asset="' + a.id + '">盘点记录</button>' +
+        '<button class="btn btn-sm btn-danger" data-del-asset="' + a.id + '">删除</button></div></div>';
+    });
+    body += '</div>';
+  }
+  var diffHtml = "";
+  if (diffs.length) {
+    diffHtml = '<section class="panel"><h2 class="panel-title"><span class="bar"></span>盘点差异</h2><div style="height:8px"></div><div class="list">';
+    diffs.forEach(function (d) {
+      diffHtml += '<div class="remind-item"><h4>' + escapeHtml(d.asset.name) + ' · ' + escapeHtml(d.inv.result) + '</h4>' +
+        '<p>日期：' + escapeHtml(d.inv.date || "—") + '　差异：' + escapeHtml(d.inv.qtyDiff || "—") + '　记录人：' + escapeHtml(d.inv.operator || "—") + '　' + escapeHtml(d.inv.remark || "") + '</p></div>';
+    });
+    diffHtml += '</div></section>';
+  }
+  return sampleBanner() + '<section class="panel"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>固定资产</h2></div>' +
+    '<div class="note">本台账用于资产登记、调拨与盘点差异的辅助记录，<strong>不替代正式账务和资产管理系统</strong>。</div>' +
+    bar + body + '</section>' + diffHtml;
+}
+
+function editAsset(id) {
+  var rec = id ? db.assets.find(function (a) { return a.id === id; }) : { category: "办公设备", status: "在用", custodianId: "m_b", transfers: [], inventories: [] };
+  openForm({
+    title: id ? "编辑资产" : "登记资产",
+    note: "辅助台账，不替代正式账务。",
+    fields: [
+      { name: "name", label: "资产名称", type: "text", required: true, span: 2 },
+      { name: "code", label: "资产编号", type: "text" },
+      { name: "category", label: "类别", type: "select", options: ASSET_CATS },
+      { name: "location", label: "存放位置", type: "text" },
+      { name: "custodianId", label: "保管人", type: "member" },
+      { name: "status", label: "状态", type: "select", options: ASSET_STATUSES },
+      { name: "value", label: "原值（元）", type: "number", step: "0.01", span: 2 },
+      { name: "remark", label: "备注", type: "textarea", span: 2 }
+    ],
+    record: rec,
+    onSave: function (data) {
+      if (id) Object.assign(rec, data, { updatedAt: nowISO(), updatedBy: currentActor() });
+      else db.assets.push(Object.assign({ id: uid("asset"), isSample: false, createdAt: nowISO(), transfers: [], inventories: [] }, data, { updatedAt: nowISO(), updatedBy: currentActor() }));
+      saveAndRender();
+      toast("已保存", "ok");
+    }
+  });
+}
+
+function xferAsset(id) {
+  var a = db.assets.find(function (x) { return x.id === id; });
+  if (!a) return;
+  openForm({
+    title: "资产调拨 · " + a.name,
+    fields: [
+      { name: "date", label: "调拨日期", type: "date", required: true, value: todayStr() },
+      { name: "fromLoc", label: "原位置", type: "text", value: a.location },
+      { name: "toLoc", label: "新位置", type: "text", required: true },
+      { name: "fromPerson", label: "原保管人", type: "text", value: memberName(a.custodianId) },
+      { name: "toPersonId", label: "新保管人", type: "member", value: a.custodianId },
+      { name: "reason", label: "事由", type: "textarea", span: 2 }
+    ],
+    record: {},
+    onSave: function (data) {
+      a.transfers = a.transfers || [];
+      a.transfers.push({ id: uid("xf"), date: data.date, fromLoc: data.fromLoc, toLoc: data.toLoc, fromPerson: data.fromPerson, toPerson: memberName(data.toPersonId), reason: data.reason });
+      a.location = data.toLoc;
+      if (data.toPersonId) a.custodianId = data.toPersonId;
+      touch(a);
+      saveAndRender();
+      toast("已记录调拨", "ok");
+    }
+  });
+}
+
+function invAsset(id) {
+  var a = db.assets.find(function (x) { return x.id === id; });
+  if (!a) return;
+  var hist = (a.inventories || []).map(function (i) {
+    return '<div class="remind-item"><h4>' + escapeHtml(i.date || "") + ' · ' + escapeHtml(i.result) + '</h4><p>' + escapeHtml(i.qtyDiff || "") + '　' + escapeHtml(i.operator || "") + '　' + escapeHtml(i.remark || "") + '</p></div>';
+  }).join("") || emptyBox("暂无盘点记录");
+  openForm({
+    title: "盘点记录 · " + a.name,
+    note: hist,
+    fields: [
+      { name: "date", label: "盘点日期", type: "date", required: true, value: todayStr() },
+      { name: "result", label: "结果", type: "select", options: ["相符", "盘盈", "盘亏"] },
+      { name: "qtyDiff", label: "差异说明", type: "text", span: 2 },
+      { name: "operator", label: "记录人", type: "text", value: db.meta.displayName },
+      { name: "remark", label: "备注", type: "textarea", span: 2 }
+    ],
+    record: {},
+    onSave: function (data) {
+      a.inventories = a.inventories || [];
+      a.inventories.push({ id: uid("inv"), date: data.date, result: data.result, qtyDiff: data.qtyDiff, operator: data.operator, remark: data.remark });
+      touch(a);
+      saveAndRender();
+      toast("已记录盘点", "ok");
+    }
+  });
+}
+
+function renderProperty() {
+  var cat = filtState("property", "cat", "");
+  var st = filtState("property", "status", "");
+  var q = filtState("property", "q", "");
+  var list = db.propertyItems.filter(function (p) {
+    if (cat && p.category !== cat) return false;
+    if (st && p.status !== st) return false;
+    return matchQ(p.title + " " + (p.location || "") + " " + (p.remark || ""), q);
+  }).slice().sort(function (a, b) { return (daysUntil(a.dueDate) || 999) - (daysUntil(b.dueDate) || 999); });
+  var chips = '<div class="chips" style="margin-bottom:12px">';
+  [{ v: "", l: "全部" }].concat(PROP_CATS.map(function (c) { return { v: c, l: c }; })).forEach(function (c) {
+    chips += '<button class="chip' + (cat === c.v ? " on" : "") + '" data-chip-page="property" data-chip-key="cat" data-chip="' + escapeHtml(c.v) + '">' + escapeHtml(c.l) + '</button>';
+  });
+  chips += '</div>';
+  var bar = filterBar("property", [
+    { type: "search", key: "q", placeholder: "搜索事项、地点" },
+    { type: "select", key: "status", options: [{ value: "", label: "全部状态" }].concat(["待办理", "办理中", "待协调", "已办结", "已归档"]) }
+  ], '<button class="btn btn-primary" data-new="property">+ 新建现场事项</button>');
+  var body = "";
+  if (!list.length) body = emptyBox("暂无现场事项", "可按物业、办公用房、接待、周转住房、园区基建分类记录。");
+  else {
+    body = '<div class="list">';
+    list.forEach(function (p) {
+      var due = dueLabel(p.dueDate);
+      body += '<div class="row-card"><div><h3 class="row-title">' + escapeHtml(p.title) + sampleTag(p) + '<span class="tag">' + escapeHtml(p.category) + '</span></h3>' +
+        '<div class="row-meta">' + statusSpan(p.status) +
+        '<span>责任人：' + escapeHtml(memberName(p.ownerId)) + '</span>' +
+        (p.location ? '<span>地点：' + escapeHtml(p.location) + '</span>' : "") +
+        (p.dueDate ? '<span>截止：' + escapeHtml(p.dueDate) + '</span>' : "") +
+        (due && isOpenStatus(p.status, ["已办结","已归档","已取消"]) ? '<span class="due-pill ' + due.cls + '"><span class="dot"></span>' + due.text + '</span>' : "") +
+        '</div></div><div class="row-actions">' +
+        '<button class="btn btn-sm btn-ghost" data-edit-prop="' + p.id + '">编辑</button>' +
+        (p.status !== "已办结" && p.status !== "已归档" ? '<button class="btn btn-sm btn-outline" data-finish-prop="' + p.id + '">办结</button>' : "") +
+        '<button class="btn btn-sm btn-danger" data-del-prop="' + p.id + '">删除</button></div></div>';
+    });
+    body += '</div>';
+  }
+  return sampleBanner() + '<section class="panel"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>物业现场</h2></div>' +
+    '<p class="panel-sub">覆盖物业、办公用房、接待、周转住房和园区基建等现场事项。</p>' + chips + bar + body + '</section>';
+}
+
+function editProperty(id) {
+  var rec = id ? db.propertyItems.find(function (p) { return p.id === id; }) : { category: "物业", ownerId: "m_a", status: "待办理", progress: 0, dueDate: todayStr() };
+  openForm({
+    title: id ? "编辑现场事项" : "新建现场事项",
+    fields: [
+      { name: "title", label: "标题", type: "text", required: true, span: 2 },
+      { name: "category", label: "类别", type: "select", options: PROP_CATS },
+      { name: "ownerId", label: "责任人", type: "member", required: true },
+      { name: "location", label: "地点", type: "text" },
+      { name: "dueDate", label: "截止日期", type: "date" },
+      { name: "status", label: "状态", type: "select", options: ["待办理", "办理中", "待协调", "已办结", "已归档"] },
+      { name: "progress", label: "进度", type: "range", span: 2 },
+      { name: "remark", label: "备注", type: "textarea", span: 2 }
+    ],
+    record: rec,
+    onSave: function (data) {
+      if (id) {
+        Object.assign(rec, data, { updatedAt: nowISO(), updatedBy: currentActor() });
+        if (data.status === "已办结" && !rec.finishedAt) rec.finishedAt = todayStr();
+      } else db.propertyItems.push(Object.assign({ id: uid("prop"), isSample: false, createdAt: nowISO() }, data, { updatedAt: nowISO(), updatedBy: currentActor() }));
+      saveAndRender();
+      toast("已保存", "ok");
+    }
+  });
+}
+
+function renderFleet() {
+  var tab = ui.tab.fleet || "trips";
+  var tabs = '<div class="tabs">' + tabBtn("fleet", "trips", "用车 / 派车") + tabBtn("fleet", "vehicles", "车辆状态") + tabBtn("fleet", "drivers", "司机") + '</div>';
+  var html = sampleBanner() + '<section class="panel"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>车队管理</h2></div>' +
+    '<p class="panel-sub">记录用车申请、派车、司机与车辆状态，便于日常调度。</p>' + tabs;
+  if (tab === "vehicles") {
+    html += '<div class="toolbar"><div class="sp"></div><button class="btn btn-primary" data-new="vehicle">+ 登记车辆</button></div>';
+    if (!db.vehicles.length) html += emptyBox("暂无车辆", "可登记车辆及当前状态。");
+    else {
+      html += '<div class="list">';
+      db.vehicles.forEach(function (v) {
+        html += '<div class="row-card"><div><h3 class="row-title">' + escapeHtml(v.plate) + sampleTag(v) + '</h3>' +
+          '<div class="row-meta">' + statusSpan(v.status) + '<span>' + escapeHtml(v.model || "") + '</span>' + (v.remark ? '<span>' + escapeHtml(v.remark) + '</span>' : "") + '</div></div>' +
+          '<div class="row-actions"><button class="btn btn-sm btn-ghost" data-edit-vehicle="' + v.id + '">编辑</button>' +
+          '<button class="btn btn-sm btn-danger" data-del-vehicle="' + v.id + '">删除</button></div></div>';
+      });
+      html += '</div>';
+    }
+  } else if (tab === "drivers") {
+    html += '<div class="toolbar"><div class="sp"></div><button class="btn btn-primary" data-new="driver">+ 登记司机</button></div>';
+    if (!db.drivers.length) html += emptyBox("暂无司机记录");
+    else {
+      html += '<div class="list">';
+      db.drivers.forEach(function (d) {
+        html += '<div class="row-card"><div><h3 class="row-title">' + escapeHtml(d.name) + '</h3>' +
+          '<div class="row-meta">' + statusSpan(d.status || "在岗") + (d.remark ? '<span>' + escapeHtml(d.remark) + '</span>' : "") + '</div></div>' +
+          '<div class="row-actions"><button class="btn btn-sm btn-ghost" data-edit-driver="' + d.id + '">编辑</button>' +
+          '<button class="btn btn-sm btn-danger" data-del-driver="' + d.id + '">删除</button></div></div>';
+      });
+      html += '</div>';
+    }
+  } else {
+    var q = filtState("fleet", "q", "");
+    var st = filtState("fleet", "status", "");
+    var list = db.trips.filter(function (t) {
+      if (st && t.status !== st) return false;
+      return matchQ(t.purpose + " " + t.destination + " " + t.applicant, q);
+    }).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    html += filterBar("fleet", [
+      { type: "search", key: "q", placeholder: "搜索事由、目的地、申请人" },
+      { type: "select", key: "status", options: [{ value: "", label: "全部状态" }].concat(TRIP_STATUSES) }
+    ], '<button class="btn btn-primary" data-new="trip">+ 新建用车</button>');
+    if (!list.length) html += emptyBox("暂无用车记录", "可新建用车申请并派车。");
+    else {
+      html += '<div class="list">';
+      list.forEach(function (t) {
+        var v = db.vehicles.find(function (x) { return x.id === t.vehicleId; });
+        var d = db.drivers.find(function (x) { return x.id === t.driverId; });
+        html += '<div class="row-card"><div><h3 class="row-title">' + escapeHtml(t.purpose) + sampleTag(t) + '</h3>' +
+          '<div class="row-meta">' + statusSpan(t.status) +
+          '<span>日期：' + escapeHtml(t.date || "—") + (t.time ? " " + escapeHtml(t.time) : "") + '</span>' +
+          '<span>目的地：' + escapeHtml(t.destination || "—") + '</span>' +
+          '<span>车辆：' + escapeHtml(v ? v.plate : "待定") + '</span>' +
+          '<span>司机：' + escapeHtml(d ? d.name : "待定") + '</span>' +
+          '<span>申请人：' + escapeHtml(t.applicant || "—") + '</span></div></div>' +
+          '<div class="row-actions"><button class="btn btn-sm btn-ghost" data-edit-trip="' + t.id + '">编辑</button>' +
+          (t.status === "待派" ? '<button class="btn btn-sm btn-outline" data-dispatch-trip="' + t.id + '">派车</button>' : "") +
+          (t.status === "已派" || t.status === "进行中" ? '<button class="btn btn-sm btn-outline" data-finish-trip="' + t.id + '">完成</button>' : "") +
+          '<button class="btn btn-sm btn-danger" data-del-trip="' + t.id + '">删除</button></div></div>';
+      });
+      html += '</div>';
+    }
+  }
+  return html + '</section>';
+}
+
+function vehicleOpts() {
+  return [{ value: "", label: "（待定）" }].concat(db.vehicles.map(function (v) { return { value: v.id, label: v.plate + (v.model ? " · " + v.model : "") }; }));
+}
+function driverOpts() {
+  return [{ value: "", label: "（待定）" }].concat(db.drivers.map(function (d) { return { value: d.id, label: d.name }; }));
+}
+
+function editTrip(id) {
+  var rec = id ? db.trips.find(function (t) { return t.id === id; }) : { status: "待派", date: todayStr(), applicant: db.meta.displayName };
+  openForm({
+    title: id ? "编辑用车" : "新建用车",
+    fields: [
+      { name: "purpose", label: "用车事由", type: "text", required: true, span: 2 },
+      { name: "date", label: "用车日期", type: "date", required: true },
+      { name: "time", label: "时间", type: "time" },
+      { name: "destination", label: "目的地", type: "text", span: 2 },
+      { name: "applicant", label: "申请人", type: "text" },
+      { name: "vehicleId", label: "车辆", type: "select", options: vehicleOpts() },
+      { name: "driverId", label: "司机", type: "select", options: driverOpts() },
+      { name: "status", label: "状态", type: "select", options: TRIP_STATUSES },
+      { name: "remark", label: "备注", type: "textarea", span: 2 }
+    ],
+    record: rec,
+    onSave: function (data) {
+      if (id) Object.assign(rec, data, { updatedAt: nowISO(), updatedBy: currentActor() });
+      else db.trips.push(Object.assign({ id: uid("trip"), isSample: false, createdAt: nowISO() }, data, { updatedAt: nowISO(), updatedBy: currentActor() }));
+      saveAndRender();
+      toast("已保存", "ok");
+    }
+  });
+}
+
+function editVehicle(id) {
+  var rec = id ? db.vehicles.find(function (v) { return v.id === id; }) : { status: "可用" };
+  openForm({
+    title: id ? "编辑车辆" : "登记车辆",
+    fields: [
+      { name: "plate", label: "车牌号", type: "text", required: true },
+      { name: "model", label: "车型", type: "text" },
+      { name: "status", label: "状态", type: "select", options: VEHICLE_STATUSES, span: 2 },
+      { name: "remark", label: "备注", type: "textarea", span: 2 }
+    ],
+    record: rec,
+    onSave: function (data) {
+      if (id) Object.assign(rec, data);
+      else db.vehicles.push(Object.assign({ id: uid("veh"), isSample: false }, data));
+      saveAndRender();
+      toast("已保存", "ok");
+    }
+  });
+}
+
+function editDriver(id) {
+  var rec = id ? db.drivers.find(function (d) { return d.id === id; }) : { status: "在岗" };
+  openForm({
+    title: id ? "编辑司机" : "登记司机",
+    fields: [
+      { name: "name", label: "姓名", type: "text", required: true },
+      { name: "status", label: "状态", type: "select", options: ["在岗", "休息", "出差", "停用"] },
+      { name: "remark", label: "备注", type: "textarea", span: 2, hint: "请勿在此填写身份证号等敏感信息。" }
+    ],
+    record: rec,
+    onSave: function (data) {
+      if (id) Object.assign(rec, data);
+      else db.drivers.push(Object.assign({ id: uid("drv"), isSample: false }, data));
+      saveAndRender();
+      toast("已保存", "ok");
+    }
+  });
+}
+
+
+function renderMaterials() {
+  var st = filtState("materials", "status", "");
+  var type = filtState("materials", "type", "");
+  var q = filtState("materials", "q", "");
+  var list = db.materials.filter(function (m) {
+    if (st && m.status !== st) return false;
+    if (type && m.type !== type) return false;
+    return matchQ(m.title + " " + (m.remark || "") + " " + memberName(m.ownerId), q);
+  }).slice().sort(function (a, b) { return (daysUntil(a.dueDate) || 999) - (daysUntil(b.dueDate) || 999); });
+  var bar = filterBar("materials", [
+    { type: "search", key: "q", placeholder: "搜索标题、备注" },
+    { type: "select", key: "type", options: [{ value: "", label: "全部类型" }].concat(MAT_TYPES) },
+    { type: "select", key: "status", options: [{ value: "", label: "全部状态" }].concat(MAT_STATUSES) }
+  ], '<button class="btn btn-primary" data-new="material">+ 新建材料</button>');
+  var body = "";
+  if (!list.length) body = emptyBox("暂无材料办理记录", "可用于制度、公文和后勤文字的收集与进度跟踪。");
+  else {
+    body = '<div class="list">';
+    list.forEach(function (m) {
+      var due = dueLabel(m.dueDate);
+      body += '<div class="row-card"><div><h3 class="row-title">' + escapeHtml(m.title) + sampleTag(m) + '<span class="tag">' + escapeHtml(m.type) + '</span></h3>' +
+        '<div class="row-meta">' + statusSpan(m.status) +
+        '<span>责任人：' + escapeHtml(memberName(m.ownerId)) + '</span>' +
+        (m.dueDate ? '<span>截止：' + escapeHtml(m.dueDate) + '</span>' : "") +
+        '<span>进度 ' + (m.progress || 0) + '%</span>' +
+        (due && m.status !== "已办结" && m.status !== "已归档" ? '<span class="due-pill ' + due.cls + '"><span class="dot"></span>' + due.text + '</span>' : "") +
+        '</div>' + (m.remark ? '<div class="row-meta" style="margin-top:4px">' + escapeHtml(m.remark) + '</div>' : "") +
+        '</div><div class="row-actions">' +
+        '<button class="btn btn-sm btn-ghost" data-edit-mat="' + m.id + '">编辑</button>' +
+        (m.status !== "已办结" && m.status !== "已归档" ? '<button class="btn btn-sm btn-outline" data-finish-mat="' + m.id + '">办结</button>' : "") +
+        (m.status !== "已归档" ? '<button class="btn btn-sm btn-ghost" data-arch-mat="' + m.id + '">归档</button>' : "") +
+        '<button class="btn btn-sm btn-danger" data-del-mat="' + m.id + '">删除</button></div></div>';
+    });
+    body += '</div>';
+  }
+  return sampleBanner() + '<section class="panel"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>材料办理</h2></div>' +
+    '<p class="panel-sub">跟踪制度、公文、后勤文字等材料的收集与办理进度。</p>' + bar + body + '</section>';
+}
+
+function editMaterial(id) {
+  var rec = id ? db.materials.find(function (m) { return m.id === id; }) : { type: "后勤文字", ownerId: "m_a", status: "待收集", progress: 0, dueDate: todayStr() };
+  openForm({
+    title: id ? "编辑材料" : "新建材料",
+    fields: [
+      { name: "title", label: "标题", type: "text", required: true, span: 2 },
+      { name: "type", label: "类型", type: "select", options: MAT_TYPES },
+      { name: "ownerId", label: "责任人", type: "member", required: true },
+      { name: "dueDate", label: "截止日期", type: "date" },
+      { name: "status", label: "状态", type: "select", options: MAT_STATUSES },
+      { name: "progress", label: "进度", type: "range", span: 2 },
+      { name: "remark", label: "备注", type: "textarea", span: 2 }
+    ],
+    record: rec,
+    onSave: function (data) {
+      if (id) {
+        Object.assign(rec, data, { updatedAt: nowISO(), updatedBy: currentActor() });
+        if (data.status === "已办结" && !rec.finishedAt) rec.finishedAt = todayStr();
+        if (data.status === "已归档" && !rec.archivedAt) rec.archivedAt = todayStr();
+      } else db.materials.push(Object.assign({ id: uid("mat"), isSample: false, createdAt: nowISO() }, data, { updatedAt: nowISO(), updatedBy: currentActor() }));
+      saveAndRender();
+      toast("已保存", "ok");
+    }
+  });
+}
+
+function renderMeetings() {
+  var tab = ui.tab.meetings || "meets";
+  var tabs = '<div class="tabs">' + tabBtn("meetings", "meets", "会议与决议") + tabBtn("meetings", "rooms", "会议室调配") + '</div>';
+  var html = sampleBanner() + '<section class="panel"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>会议落实</h2></div>' +
+    '<p class="panel-sub">记录会议安排、决议落实，以及会议室调配。</p>' + tabs;
+  if (tab === "rooms") {
+    var q = filtState("meetings", "rq", "");
+    var list = db.rooms.filter(function (r) { return matchQ(r.room + " " + r.purpose + " " + r.applicant, q); })
+      .slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    html += filterBar("meetings", [{ type: "search", key: "rq", placeholder: "搜索会议室、用途、申请人" }],
+      '<button class="btn btn-primary" data-new="room">+ 预订会议室</button>');
+    if (!list.length) html += emptyBox("暂无会议室预订", "可用于会议室调配记录。");
+    else {
+      html += '<div class="list">';
+      list.forEach(function (r) {
+        html += '<div class="row-card"><div><h3 class="row-title">' + escapeHtml(r.room) + ' · ' + escapeHtml(r.purpose || "预订") + sampleTag(r) + '</h3>' +
+          '<div class="row-meta">' + statusSpan(r.status) +
+          '<span>' + escapeHtml(r.date || "") + ' ' + escapeHtml(r.startTime || "") + (r.endTime ? "–" + escapeHtml(r.endTime) : "") + '</span>' +
+          '<span>申请人：' + escapeHtml(r.applicant || "—") + '</span></div></div>' +
+          '<div class="row-actions"><button class="btn btn-sm btn-ghost" data-edit-room="' + r.id + '">编辑</button>' +
+          '<button class="btn btn-sm btn-danger" data-del-room="' + r.id + '">删除</button></div></div>';
+      });
+      html += '</div>';
+    }
+  } else {
+    var q = filtState("meetings", "q", "");
+    var list = db.meetings.filter(function (m) { return matchQ(m.title + " " + (m.location || "") + " " + (m.host || ""), q); })
+      .slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    html += filterBar("meetings", [{ type: "search", key: "q", placeholder: "搜索会议名称、地点、主持人" }],
+      '<button class="btn btn-primary" data-new="meeting">+ 新建会议</button>');
+    if (!list.length) html += emptyBox("暂无会议记录", "可新建会议并登记需落实的决议。");
+    else {
+      html += '<div class="list">';
+      list.forEach(function (m) {
+        var resos = m.resolutions || [];
+        var pend = resos.filter(function (r) { return r.status !== "已落实"; }).length;
+        html += '<div class="row-card" style="grid-template-columns:1fr"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center">' +
+          '<div><h3 class="row-title">' + escapeHtml(m.title) + sampleTag(m) + '</h3>' +
+          '<div class="row-meta">' + statusSpan(m.status) +
+          '<span>' + escapeHtml(m.date || "") + (m.startTime ? " " + escapeHtml(m.startTime) : "") + (m.endTime ? "–" + escapeHtml(m.endTime) : "") + '</span>' +
+          '<span>地点：' + escapeHtml(m.location || "—") + '</span>' +
+          '<span>主持：' + escapeHtml(m.host || "—") + '</span>' +
+          '<span>待落实决议：' + pend + '</span></div>' +
+          (m.attendees ? '<div class="row-meta">参会：' + escapeHtml(m.attendees) + '</div>' : "") +
+          '</div><div class="row-actions">' +
+          '<button class="btn btn-sm btn-ghost" data-edit-meet="' + m.id + '">编辑</button>' +
+          '<button class="btn btn-sm btn-outline" data-reso-meet="' + m.id + '">决议</button>' +
+          '<button class="btn btn-sm btn-danger" data-del-meet="' + m.id + '">删除</button></div></div>';
+        if (resos.length) {
+          html += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">';
+          resos.forEach(function (r) {
+            var due = dueLabel(r.dueDate);
+            html += '<div class="row-meta" style="padding:4px 0">' + statusSpan(r.status) +
+              '<span>' + escapeHtml(r.content) + '</span>' +
+              '<span>责任人：' + escapeHtml(memberName(r.ownerId)) + '</span>' +
+              (r.dueDate ? '<span>截止：' + escapeHtml(r.dueDate) + '</span>' : "") +
+              (due && r.status !== "已落实" ? '<span class="due-pill ' + due.cls + '"><span class="dot"></span>' + due.text + '</span>' : "") +
+              (r.status !== "已落实" ? '<button class="linkish" data-finish-reso="' + m.id + ':' + r.id + '">标记已落实</button>' : "") +
+              '</div>';
+          });
+          html += '</div>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+  }
+  return html + '</section>';
+}
+
+function editMeeting(id) {
+  var rec = id ? db.meetings.find(function (m) { return m.id === id; }) : { status: "待召开", date: todayStr(), host: db.meta.displayName, location: "综合会议室", startTime: "09:30", endTime: "11:00", resolutions: [] };
+  openForm({
+    title: id ? "编辑会议" : "新建会议",
+    fields: [
+      { name: "title", label: "会议名称", type: "text", required: true, span: 2 },
+      { name: "date", label: "日期", type: "date", required: true },
+      { name: "startTime", label: "开始时间", type: "time" },
+      { name: "endTime", label: "结束时间", type: "time" },
+      { name: "location", label: "地点", type: "text" },
+      { name: "host", label: "主持人", type: "text" },
+      { name: "attendees", label: "参会人", type: "text", span: 2 },
+      { name: "status", label: "状态", type: "select", options: MEET_STATUSES, span: 2 },
+      { name: "remark", label: "备注", type: "textarea", span: 2 }
+    ],
+    record: rec,
+    onSave: function (data) {
+      if (id) Object.assign(rec, data, { updatedAt: nowISO(), updatedBy: currentActor() });
+      else db.meetings.push(Object.assign({ id: uid("meet"), isSample: false, createdAt: nowISO(), resolutions: [] }, data, { updatedAt: nowISO(), updatedBy: currentActor() }));
+      saveAndRender();
+      toast("已保存", "ok");
+    }
+  });
+}
+
+function editResolutions(mid) {
+  var m = db.meetings.find(function (x) { return x.id === mid; });
+  if (!m) return;
+  m.resolutions = m.resolutions || [];
+  var list = m.resolutions.map(function (r, i) {
+    return '<div class="row-card" style="margin-bottom:8px"><div><strong>' + escapeHtml(r.content) + '</strong>' +
+      '<div class="row-meta">' + statusSpan(r.status) + '责任人：' + escapeHtml(memberName(r.ownerId)) + '　截止：' + escapeHtml(r.dueDate || "—") + '</div></div>' +
+      '<div class="row-actions"><button class="btn btn-sm btn-danger" data-del-reso="' + i + '">删除</button></div></div>';
+  }).join("") || emptyBox("暂无决议");
+  var body = list + '<hr class="sep"><div class="form-grid" id="reso-new">' +
+    fieldHtml({ name: "content", label: "决议内容", type: "textarea", required: true, span: 2 }, "") +
+    fieldHtml({ name: "ownerId", label: "责任人", type: "member" }, "m_lead") +
+    fieldHtml({ name: "dueDate", label: "截止日期", type: "date" }, todayStr()) +
+    fieldHtml({ name: "status", label: "状态", type: "select", options: RESO_STATUSES }, "待落实") +
+    '</div>';
+  var mask = openModal({
+    title: "决议落实 · " + m.title,
+    body: body,
+    foot: '<button class="btn btn-ghost" data-close="1">关闭</button><button class="btn btn-primary" id="add-reso">添加决议</button>',
+    wide: true
+  });
+  mask.addEventListener("click", function (e) {
+    var i = e.target.getAttribute("data-del-reso");
+    if (i != null) {
+      var gone = m.resolutions[+i];
+      if (gone && gone.id) removeById("meetings.resolutions", gone.id, m.id);
+      else { m.resolutions.splice(+i, 1); touch(m); }
+      persist(true);
+      closeModal();
+      editResolutions(mid);
+      toast("已删除决议", "ok");
+    }
+  });
+  mask.querySelector("#add-reso").addEventListener("click", function () {
+    var root = mask.querySelector("#reso-new");
+    var content = root.querySelector("[name=content]").value.trim();
+    if (!content) { toast("请填写决议内容", "err"); return; }
+    m.resolutions.push({
+      id: uid("reso"),
+      content: content,
+      ownerId: root.querySelector("[name=ownerId]").value,
+      dueDate: root.querySelector("[name=dueDate]").value,
+      status: root.querySelector("[name=status]").value,
+      remark: ""
+    });
+    touch(m);
+    persist(true);
+    closeModal();
+    editResolutions(mid);
+    toast("已添加决议", "ok");
+  });
+}
+
+function editRoom(id) {
+  var rec = id ? db.rooms.find(function (r) { return r.id === id; }) : { status: "已预订", date: todayStr(), startTime: "09:00", endTime: "11:00", room: "综合会议室", applicant: db.meta.displayName };
+  openForm({
+    title: id ? "编辑预订" : "预订会议室",
+    fields: [
+      { name: "room", label: "会议室", type: "text", required: true },
+      { name: "purpose", label: "用途", type: "text", required: true },
+      { name: "date", label: "日期", type: "date", required: true },
+      { name: "startTime", label: "开始", type: "time" },
+      { name: "endTime", label: "结束", type: "time" },
+      { name: "applicant", label: "申请人", type: "text" },
+      { name: "status", label: "状态", type: "select", options: ROOM_STATUSES, span: 2 },
+      { name: "remark", label: "备注", type: "textarea", span: 2 }
+    ],
+    record: rec,
+    onSave: function (data) {
+      if (id) Object.assign(rec, data, { updatedAt: nowISO(), updatedBy: currentActor() });
+      else db.rooms.push(Object.assign({ id: uid("room"), isSample: false, createdAt: nowISO() }, data, { updatedAt: nowISO(), updatedBy: currentActor() }));
+      saveAndRender();
+      toast("已保存", "ok");
+    }
+  });
+}
+
+function renderArchive() {
+  var q = filtState("archive", "q", "");
+  var kind = filtState("archive", "kind", "");
+  var results = [];
+  function push(k, id, title, date, owner, extra, page) {
+    results.push({ kind: k, id: id, title: title, date: date || "", owner: owner || "", extra: extra || "", page: page });
+  }
+  db.tasks.filter(function (t) { return t.status === "已办结" || t.status === "已归档"; }).forEach(function (t) {
+    push("事项", t.id, t.title, t.finishedAt || t.archivedAt || t.dueDate, memberName(t.ownerId), t.remark, "tasks");
+  });
+  db.materials.filter(function (m) { return m.status === "已办结" || m.status === "已归档"; }).forEach(function (m) {
+    push("材料", m.id, m.title, m.finishedAt || m.archivedAt || m.dueDate, memberName(m.ownerId), m.remark, "materials");
+  });
+  db.meetings.forEach(function (m) {
+    if (m.status === "已召开" || m.status === "已取消") push("会议", m.id, m.title, m.date, m.host, m.location, "meetings");
+    (m.resolutions || []).forEach(function (r) {
+      if (r.status === "已落实") push("决议", r.id, r.content, r.dueDate, memberName(r.ownerId), m.title, "meetings");
+    });
+  });
+  db.propertyItems.filter(function (p) { return p.status === "已办结" || p.status === "已归档"; }).forEach(function (p) {
+    push("现场", p.id, p.title, p.finishedAt || p.dueDate, memberName(p.ownerId), p.category, "property");
+  });
+  db.procurements.filter(function (p) { return p.status === "已完成" || p.status === "已结束" || p.status === "已付款" || p.status === "已取消" || p.status === "已终止（记录）"; }).forEach(function (p) {
+    push(p.type === "payment" ? "付款" : p.type === "contract" ? "合同" : "采购", p.id, p.title, p.dueDate, memberName(p.ownerId), p.remark, "procure");
+  });
+  db.trips.filter(function (t) { return t.status === "已完成" || t.status === "已取消"; }).forEach(function (t) {
+    push("用车", t.id, t.purpose, t.date, t.applicant, t.destination, "fleet");
+  });
+  if (kind) results = results.filter(function (r) { return r.kind === kind; });
+  if (q) results = results.filter(function (r) { return matchQ(r.title + " " + r.owner + " " + r.extra + " " + r.kind, q); });
+  results.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+  var kinds = ["", "事项", "材料", "会议", "决议", "现场", "采购", "合同", "付款", "用车"];
+  var bar = filterBar("archive", [
+    { type: "search", key: "q", placeholder: "按关键词检索已办结 / 归档记录" },
+    { type: "select", key: "kind", options: kinds.map(function (k) { return k ? { value: k, label: k } : { value: "", label: "全部类型" }; }) }
+  ]);
+  var body = "";
+  if (!q && !kind && !results.length) body = emptyBox("暂无已办结或归档记录", "事项、材料办结并归档后，会在这里供检索。");
+  else if (!results.length) body = emptyBox("没有匹配的记录", "可尝试更换关键词或类型。");
+  else {
+    body = '<p class="panel-sub">共 ' + results.length + ' 条</p><div>';
+    results.forEach(function (r) {
+      body += '<div class="arch-item"><div class="row-title"><span class="cat">' + escapeHtml(r.kind) + '</span> ' + escapeHtml(r.title) + '</div>' +
+        '<div class="row-meta"><span>' + escapeHtml(r.date || "—") + '</span><span>' + escapeHtml(r.owner) + '</span>' + (r.extra ? '<span>' + escapeHtml(r.extra) + '</span>' : "") + '</div></div>';
+    });
+    body += '</div>';
+  }
+  return '<section class="panel"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>归档检索</h2></div>' +
+    '<p class="panel-sub">检索已办结、已归档的事项、材料、会议决议及其他记录。</p>' + bar + body + '</section>';
+}
+
+function renderTemplates() {
+  var q = filtState("templates", "q", "");
+  var cat = filtState("templates", "cat", "");
+  var cats = [];
+  db.templates.forEach(function (t) { if (t.category && cats.indexOf(t.category) < 0) cats.push(t.category); });
+  var list = db.templates.filter(function (t) {
+    if (cat && t.category !== cat) return false;
+    return matchQ(t.title + " " + t.body + " " + (t.category || ""), q);
+  }).slice().sort(function (a, b) { return (b.starred ? 1 : 0) - (a.starred ? 1 : 0); });
+  var bar = filterBar("templates", [
+    { type: "search", key: "q", placeholder: "搜索模板标题或正文" },
+    { type: "select", key: "cat", options: [{ value: "", label: "全部分类" }].concat(cats) }
+  ], '<button class="btn btn-primary" data-new="template">+ 新建模板</button>');
+  var cards = "";
+  if (!list.length) cards = emptyBox("暂无模板", "可新建常用文稿或话术模板，使用 {{占位符}} 以便套用。");
+  else {
+    cards = '<div class="tpl-grid">';
+    list.forEach(function (t) {
+      cards += '<article class="tpl-card' + (t.starred ? " starred" : "") + '">' +
+        '<div class="tpl-top">' + (t.category ? '<span class="cat">' + escapeHtml(t.category) + '</span>' : '<span class="cat">未分类</span>') +
+        '<button class="star" data-star-tpl="' + t.id + '" title="' + (t.starred ? "取消常用" : "标为常用") + '">' + (t.starred ? "★ 常用" : "☆ 常用") + '</button>' +
+        (t.builtin ? '<span class="tag">内置</span>' : '<span class="tag">自定义</span>') +
+        (t.builtin ? "" : '<button class="linkish" data-del-tpl="' + t.id + '" style="margin-left:auto;color:var(--red);font-weight:500">删除</button>') +
+        '</div><h3>' + escapeHtml(t.title) + '</h3>' +
+        '<div class="tpl-body">' + escapeHtml(t.body) + '</div>' +
+        '<div class="tpl-foot">' +
+        '<button class="btn btn-sm btn-ghost" data-copy-tpl="' + t.id + '">复制</button>' +
+        '<button class="btn btn-sm btn-ghost" data-edit-tpl="' + t.id + '">查看/编辑</button>' +
+        '</div></article>';
+    });
+    cards += '</div>';
+  }
+  return '<section class="panel"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>模板素材</h2></div>' +
+    '<p class="panel-sub">常用文稿与话术。正文中的 {{占位符}} 复制后可按实际情况替换。「复制」将全文写入剪贴板。</p>' +
+    bar + cards + '</section>';
+}
+
+function editTemplate(id) {
+  var rec = id ? db.templates.find(function (t) { return t.id === id; }) : { category: "未分类", title: "", body: "", starred: false, builtin: false };
+  openForm({
+    title: id ? "查看 / 编辑模板" : "新建模板",
+    fields: [
+      { name: "title", label: "标题", type: "text", required: true },
+      { name: "category", label: "分类", type: "text", placeholder: "如：通知请示报告模板" },
+      { name: "starred", label: "常用", type: "checkbox", checkLabel: "标为常用（卡片将高亮显示）", span: 2 },
+      { name: "body", label: "正文（可用 {{占位符}}）", type: "textarea", span: 2 }
+    ],
+    record: rec,
+    wide: true,
+    onSave: function (data) {
+      if (id) Object.assign(rec, { title: data.title, category: data.category || "未分类", starred: data.starred, body: data.body, updatedAt: nowISO() });
+      else db.templates.push({ id: uid("tpl"), title: data.title, category: data.category || "未分类", starred: !!data.starred, body: data.body, builtin: false, createdAt: nowISO(), updatedAt: nowISO() });
+      saveAndRender();
+      toast("模板已保存", "ok");
+    }
+  });
+  var ta = document.querySelector('#entity-form textarea[name=body]');
+  if (ta) ta.style.minHeight = "220px";
+}
+
+async function copyTemplate(id) {
+  var t = db.templates.find(function (x) { return x.id === id; });
+  if (!t) return;
+  var text = t.body || "";
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    toast("已复制到剪贴板", "ok");
+  } catch (e) {
+    toast("复制失败，请打开「查看/编辑」手动复制", "err");
+  }
+}
+
+function renderReview() {
+  var week = weekRange();
+  var month = monthRange();
+  function pack(range, label) {
+    var open = [];
+    var done = [];
+    db.tasks.forEach(function (t) {
+      if (t.status === "已办结" || t.status === "已归档") {
+        if (inRange(t.finishedAt || t.updatedAt, range)) done.push({ k: "事项", t: t.title, d: t.finishedAt || "" });
+      } else if (t.dueDate && inRange(t.dueDate, range) || !t.dueDate) {
+        if (t.status !== "已归档") open.push({ k: "事项", t: t.title, d: t.dueDate || "", st: t.status });
+      }
+    });
+    // unfinished tasks due in range or already overdue and still open — also include open tasks generally for the period
+    // refine: open = unfinished whose due date falls in range, or overdue that started before period end
+    open = [];
+    db.tasks.forEach(function (t) {
+      if (t.status === "已办结" || t.status === "已归档") return;
+      var d = daysUntil(t.dueDate);
+      if (!t.dueDate || inRange(t.dueDate, range) || (d != null && d < 0 && t.dueDate <= range.end)) {
+        open.push({ k: "事项", t: t.title, d: t.dueDate || "", st: t.status });
+      }
+    });
+    db.materials.forEach(function (m) {
+      if (m.status === "已办结" || m.status === "已归档") {
+        if (inRange(m.finishedAt || m.updatedAt, range)) done.push({ k: "材料", t: m.title, d: m.finishedAt || "" });
+      } else if (!m.dueDate || inRange(m.dueDate, range) || (daysUntil(m.dueDate) != null && daysUntil(m.dueDate) < 0 && m.dueDate <= range.end)) {
+        open.push({ k: "材料", t: m.title, d: m.dueDate || "", st: m.status });
+      }
+    });
+    db.propertyItems.forEach(function (p) {
+      if (p.status === "已办结" || p.status === "已归档") {
+        if (inRange(p.finishedAt || p.updatedAt, range)) done.push({ k: "现场", t: p.title, d: p.finishedAt || "" });
+      }
+    });
+    db.trips.forEach(function (t) {
+      if (t.status === "已完成" && inRange(t.date, range)) done.push({ k: "用车", t: t.purpose, d: t.date });
+    });
+    var key = label + ":" + range.start;
+    var noteRec = (db.reviews || []).find(function (r) { return r.periodKey === key; });
+    var note = noteRec ? noteRec.notes : "";
+    function lis(arr, empty) {
+      if (!arr.length) return emptyBox(empty);
+      return '<div class="list">' + arr.map(function (x) {
+        return '<div class="remind-item"><h4>' + escapeHtml(x.t) + '</h4><p>' + escapeHtml(x.k) + (x.d ? "　" + escapeHtml(x.d) : "") + (x.st ? "　" + escapeHtml(x.st) : "") + '</p></div>';
+      }).join("") + '</div>';
+    }
+    return '<section class="panel"><h2 class="panel-title"><span class="bar"></span>' + label + '</h2>' +
+      '<p class="panel-sub">' + range.start + " 至 " + range.end + '</p>' +
+      '<div class="mini-stat"><div><b>' + done.length + '</b><span>已办结</span></div><div><b>' + open.length + '</b><span>仍待办理</span></div></div>' +
+      '<h3 style="font-size:14px;margin:8px 0 6px">已办</h3>' + lis(done, "本期间暂无办结记录") +
+      '<h3 style="font-size:14px;margin:16px 0 6px">未办</h3>' + lis(open, "本期间暂无未办事项") +
+      '<div class="fg" style="margin-top:14px"><label>复盘笔记</label>' +
+      '<textarea data-review-key="' + escapeHtml(key) + '" placeholder="可写本周 / 本月的经验、问题与下步安排">' + escapeHtml(note) + '</textarea></div>' +
+      '<button class="btn btn-sm btn-primary" data-save-review="' + escapeHtml(key) + '">保存笔记</button>' +
+      '</section>';
+  }
+  return '<div class="rev-grid">' + pack(week, "本周") + pack(month, "本月") + '</div>';
+}
+
+function saveReview(key, notes) {
+  db.reviews = db.reviews || [];
+  var rec = db.reviews.find(function (r) { return r.periodKey === key; });
+  if (rec) { rec.notes = notes; touch(rec); }
+  else db.reviews.push({ id: uid("rev"), periodKey: key, notes: notes, updatedAt: nowISO() });
+  persist(true);
+  toast("复盘笔记已保存", "ok");
+}
+
+function renderSettings() {
+  var mem = db.members.map(function (m) {
+    return '<div class="member-row"><div><strong>' + escapeHtml(m.name) + '</strong><div class="row-meta">' + escapeHtml(m.role || "") + '</div></div>' +
+      '<div class="row-meta">' + escapeHtml(m.duties || "") + '</div>' +
+      '<div class="row-actions"><button class="btn btn-sm btn-ghost" data-edit-member="' + m.id + '">编辑</button>' +
+      '<button class="btn btn-sm btn-danger" data-del-member="' + m.id + '">删除</button></div></div>';
+  }).join("");
+  var last = db.meta.lastSaved ? nowTimeStr(new Date(db.meta.lastSaved)) + "（" + todayStr(new Date(db.meta.lastSaved)) + "）" : "—";
+  return '<section class="panel"><div class="panel-hd"><h2 class="panel-title"><span class="bar"></span>设置备份</h2></div>' +
+    '<div class="set-sec"><h3>显示设置</h3>' +
+    '<div class="form-grid"><div class="fg"><label>显示名称（用于问候）</label>' +
+    '<input type="text" id="set-name" value="' + escapeHtml(db.meta.displayName || "") + '"></div>' +
+    '<div class="fg"><label>副标题</label>' +
+    '<input type="text" id="set-sub" value="' + escapeHtml(db.meta.orgSubtitle || "企业后勤") + '"></div></div>' +
+    '<button class="btn btn-primary btn-sm" id="save-profile">保存显示设置</button></div>' +
+    '<div class="set-sec"><h3>数据模式</h3>' +
+    '<p class="panel-sub">仅本机：数据只在当前浏览器。团队同步：同一局域网里多人共用一份数据。团队模式是局域网试用，<strong>不要把服务映射到公网</strong>。</p>' +
+    '<div class="mode-switch">' +
+    '<label class="mode-card' + (isTeam() ? '' : ' on') + '"><input type="radio" name="sync-mode" value="local"' + (isTeam() ? '' : ' checked') + '> <div><strong>仅本机</strong><p>双击 index.html 即可离线使用，数据存在当前浏览器。</p></div></label>' +
+    '<label class="mode-card' + (isTeam() ? ' on' : '') + '"><input type="radio" name="sync-mode" value="team"' + (isTeam() ? ' checked' : '') + '> <div><strong>团队同步</strong><p>通过常开电脑上的服务共用 data/workbench.json，几秒内互相看到改动。</p></div></label>' +
+    '</div>' +
+    '<div class="form-grid">' +
+    '<div class="fg" style="grid-column:1/-1"><label>服务地址</label><input type="text" id="set-server" placeholder="http://电脑局域网IP:8787" value="' + escapeHtml(prefs.serverUrl || '') + '">' +
+    '<div class="hint">同事在浏览器打开这个地址（不要用双击 html 作为共用入口）。默认端口 8787。</div></div>' +
+    '<div class="fg" style="grid-column:1/-1"><label>访问口令</label><input type="password" id="set-token" placeholder="与启动服务时设定的口令相同" value="' + escapeHtml(prefs.token || '') + '" autocomplete="off">' +
+    '<div class="hint">口令写在服务端 config.json 或启动参数里，不要写进本网页文件。可先填写再点下方按钮。</div></div>' +
+    '</div>' +
+    '<div class="note">当前状态：' + (isTeam() ? escapeHtml(( {ok:'已同步',pending:'同步中',error:'同步失败',stale:'有更新',connecting:'正在连接',off:'未连接'}[syncState.status] || syncState.status ) + (syncState.message ? ' — ' + syncState.message : '')) : '仅本机，未连接团队服务') +
+    (isTeam() && syncState.rev ? '　版本 ' + syncState.rev : '') + '</div>' +
+    '<button class="btn btn-primary btn-sm" id="btn-apply-sync">保存并' + (isTeam() ? '重新连接' : '连接 / 切换模式') + '</button> ' +
+    (isTeam() ? '<button class="btn btn-outline btn-sm" id="btn-sync-now">立即同步</button>' : '') +
+    '</div>' +
+    '<div class="set-sec"><h3>成员管理</h3>' +
+    '<p class="panel-sub">用于事项、材料等记录中的责任人。可增删改，不影响已填写的历史名称显示（以当前名单为准）。</p>' +
+    mem + '<div style="margin-top:12px"><button class="btn btn-outline btn-sm" data-new="member">+ 添加成员</button></div></div>' +
+    '<div class="set-sec"><h3>数据备份</h3>' +
+    '<p class="panel-sub">仅本机模式下，数据只在当前浏览器；团队模式下同时保存在服务端 data/workbench.json，并在本机保留缓存。请定期导出备份。</p>' +
+    '<div class="row-actions" style="justify-content:flex-start;margin:8px 0 12px">' +
+    '<button class="btn btn-primary" id="btn-export">导出 JSON 备份</button>' +
+    '<button class="btn btn-outline" id="btn-import">导入 JSON 备份</button>' +
+    '<input type="file" id="import-file" accept="application/json,.json" hidden>' +
+    '</div>' +
+    (hasSamples() ? '<button class="btn btn-danger btn-sm" id="clear-samples-2">清空示例数据（' + countSamples() + ' 条）</button> ' : "") +
+    '</div>' +
+    '<div class="set-sec"><h3>清空业务数据</h3>' +
+    '<p class="panel-sub">将删除事项、材料、会议、采购、资产、现场、车队等业务记录。此操作不可恢复，请先导出备份。</p>' +
+    '<div class="checks" style="margin:8px 0 10px">' +
+    '<label><input type="checkbox" id="keep-tpls" checked> 保留模板</label>' +
+    '<label><input type="checkbox" id="keep-mems" checked> 保留成员</label>' +
+    '</div>' +
+    '<button class="btn btn-danger" id="btn-wipe">清空全部业务数据</button></div>' +
+    '<div class="set-sec"><h3>使用说明</h3>' +
+    '<div class="note" style="background:#f6f8fa">' +
+    '<p style="margin:0 0 8px">本工作台是跑在浏览器里的本地台账，用于企业后勤日常事项、材料、会议、采购记录、资产辅助台账、物业现场和车队调度。不是单位官方业务系统，也不替代既定审批、财务和资产账。</p>' +
+    '<ul style="margin:0;padding-left:18px;line-height:1.8">' +
+    '<li>双击本文件即可离线打开，无需联网、无需安装。</li>' +
+    '<li>数据保存在当前浏览器的本地存储（localStorage）中，仅本机本浏览器可读。</li>' +
+    '<li>请通过「导出 JSON」备份；换设备前先导出，再在新环境「导入 JSON」。</li>' +
+    '<li>首次打开会预置少量标明「示例」的演示数据，可用「清空示例数据」一键去掉。</li>' +
+    '<li>金额、合同、付款只做记录与提醒，文中已注明不替代审批。请勿录入密码、验证码、支付卡号等敏感信息。</li>' +
+    '<li>最近保存时间：' + escapeHtml(last) + '。右上角会显示已自动保存或同步状态。</li>' +
+    '<li>团队共用：在一台常开电脑运行 start.bat 或 start.sh（默认端口 8787），同事用浏览器打开 http://该电脑局域网IP:8787/ ，在本页选择「团队同步」并填写同一口令。这是局域网试用，不要映射到公网。</li>' +
+    '<li>口令在服务启动日志或同目录 config.json 中设置，不要写进 index.html。口令错误会被拒绝，不会改到共用数据。</li>' +
+    '<li>服务暂时连不上时，改动会留在本机缓存并提示「同步失败」，不会被静默丢掉；恢复后会自动重试。</li>' +
+    '</ul></div></div>' +
+    '<div class="set-sec"><h3>关于</h3><p class="panel-sub">后勤工作台 · 本地离线 / 局域网团队试用　数据格式版本 v' + SCHEMA_VERSION + '</p></div>' +
+    '</section>';
+}
+
+function editMember(id) {
+  var rec = id ? db.members.find(function (m) { return m.id === id; }) : { name: "", role: "", duties: "" };
+  openForm({
+    title: id ? "编辑成员" : "添加成员",
+    fields: [
+      { name: "name", label: "姓名", type: "text", required: true },
+      { name: "role", label: "职务 / 角色", type: "text" },
+      { name: "duties", label: "分工", type: "textarea", span: 2 }
+    ],
+    record: rec,
+    onSave: function (data) {
+      if (id) Object.assign(rec, data, { updatedAt: nowISO(), updatedBy: currentActor() });
+      else db.members.push(touch({ id: uid("mem"), name: data.name, role: data.role, duties: data.duties }));
+      saveAndRender();
+      toast("成员已保存", "ok");
+    }
+  });
+}
+
+function validateImport(obj) {
+  if (!obj || typeof obj !== "object") return "文件不是有效的 JSON 对象。";
+  if (typeof obj.version !== "number") return "缺少版本号，无法识别为工作台备份。";
+  if (obj.version > SCHEMA_VERSION) return "备份版本较新（v" + obj.version + "），当前工作台（v" + SCHEMA_VERSION + "）无法导入。";
+  if (obj.version < 1) return "版本号无效。";
+  if (!obj.meta || typeof obj.meta !== "object") return "备份缺少 meta 信息。";
+  var req = ["members","templates","tasks","materials","meetings"];
+  for (var i = 0; i < req.length; i++) {
+    if (!Array.isArray(obj[req[i]])) return "备份不完整，缺少 " + req[i] + " 列表。";
+  }
+  return null;
+}
+
+function exportJson() {
+  var payload = deepClone(db);
+  payload.exportedAt = nowISO();
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "后勤工作台备份-" + todayStr() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast("已导出备份文件", "ok");
+}
+
+async function importJsonText(text) {
+  var obj;
+  try { obj = JSON.parse(text); }
+  catch (e) { toast("JSON 无法解析，请检查文件。", "err"); return; }
+  var err = validateImport(obj);
+  if (err) { toast(err, "err"); return; }
+  var warn = isTeam() ? "导入将与团队共用数据合并：备份中的记录会写入共用库，当前有而备份没有的记录将被标记删除。建议先导出一份备份。确定继续吗？" : "导入将覆盖当前工作台中的全部数据。建议先导出一份备份。确定继续吗？";
+  if (!await confirmDlg("导入备份", warn, "确定导入", true)) return;
+  if (isTeam()) {
+    var incoming = normalizeDb(obj);
+    SYNC_COLLECTIONS.forEach(function (col) {
+      var newIds = {};
+      (incoming[col] || []).forEach(function (r) { if (r && r.id) newIds[r.id] = true; });
+      (db[col] || []).forEach(function (r) {
+        if (r && r.id && !newIds[r.id]) removeById(col, r.id);
+      });
+    });
+    incoming.tombstones = (incoming.tombstones || []).concat(db.tombstones || []);
+    var keepName = prefs.displayName || (db.meta && db.meta.displayName);
+    db = mergeDb(db, incoming);
+    if (keepName) { prefs.displayName = keepName; db.meta.displayName = keepName; }
+    db.meta.lastSaved = nowISO();
+    persist(true);
+    render();
+    toast("已导入并准备同步到团队服务", "ok");
+  } else {
+    db = normalizeDb(obj);
+    db.meta.lastSaved = nowISO();
+    persist(true);
+    render();
+    toast("已导入备份", "ok");
+  }
+}
+
+async function wipeBusiness() {
+  var keepT = document.getElementById("keep-tpls");
+  var keepM = document.getElementById("keep-mems");
+  var kt = !keepT || keepT.checked;
+  var km = !keepM || keepM.checked;
+  if (!await confirmDlg("清空业务数据", "将删除事项、材料、会议、采购、资产、现场和车队等记录，此操作不可恢复。" + (kt ? "模板将保留。" : "模板也将清空并恢复为内置模板。") + (km ? "成员将保留。" : "成员将恢复为默认名单。") + "<br><br>请确认已经导出备份。", "确认清空", true)) return;
+  var tpls = kt ? db.templates : defaultTemplates();
+  var mems = km ? db.members : defaultMembers();
+  var name = prefs.displayName || db.meta.displayName;
+  var sub = db.meta.orgSubtitle;
+  var keepTplIds = kt ? tpls.map(function(x){ return x.id; }) : [];
+  var keepMemIds = km ? mems.map(function(x){ return x.id; }) : [];
+  ["tasks","materials","meetings","rooms","procurements","assets","propertyItems","vehicles","drivers","trips","reviews"].forEach(function (k) {
+    (db[k] || []).slice().forEach(function (x) { if (x && x.id) removeById(k, x.id); });
+  });
+  if (!kt) (db.templates || []).slice().forEach(function (x) { if (x && x.id && keepTplIds.indexOf(x.id) < 0) removeById("templates", x.id); });
+  if (!km) (db.members || []).slice().forEach(function (x) { if (x && x.id && keepMemIds.indexOf(x.id) < 0) removeById("members", x.id); });
+  var tombs = db.tombstones || [];
+  db = createFreshDb(false);
+  db.templates = tpls;
+  db.members = mems;
+  db.tombstones = tombs;
+  db.meta.displayName = name;
+  db.meta.orgSubtitle = sub;
+  db.meta.samplesCleared = true;
+  db.meta.updatedAt = nowISO();
+  db.meta.updatedBy = currentActor();
+  saveAndRender();
+  toast("业务数据已清空", "ok");
+}
+
+function showGuide() {
+  openModal({
+    title: "使用须知",
+    body: '<div style="line-height:1.75">' +
+      '<p>本工作台完全在本地浏览器中运行，数据只保存在当前浏览器，不上传网络。</p>' +
+      '<p>首次打开会载入少量「示例」数据，便于熟悉界面。熟悉后请点击「清空示例数据」，再录入真实工作记录。</p>' +
+      '<p>采购、合同、付款和资产仅为辅助记录与提醒，<strong>不替代审批和正式账务</strong>。请勿录入密码、验证码、支付卡号等敏感信息。</p>' +
+      '<p>请定期在「设置备份」中导出 JSON。清理浏览器站点数据、更换浏览器或电脑前，务必先备份。</p>' +
+      '<p>如需多人共用一份数据，请在一台常开电脑启动 start.bat / start.sh，同事用浏览器打开 <strong>http://该电脑局域网IP:8787/</strong>，在设置中选择「团队同步」并填写口令。这是局域网试用，不要映射到公网。</p>' +
+      '</div>',
+    foot: '<button class="btn btn-primary" data-close="1">知道了</button>'
+  });
+}
+
+
+function renderPage() {
+  var html = "";
+  switch (ui.page) {
+    case "overview": html = renderOverview(); break;
+    case "tasks": html = renderTasks(); break;
+    case "procure": html = renderProcure(); break;
+    case "assets": html = renderAssets(); break;
+    case "property": html = renderProperty(); break;
+    case "fleet": html = renderFleet(); break;
+    case "materials": html = renderMaterials(); break;
+    case "meetings": html = renderMeetings(); break;
+    case "archive": html = renderArchive(); break;
+    case "templates": html = renderTemplates(); break;
+    case "review": html = renderReview(); break;
+    case "settings": html = renderSettings(); break;
+    default: html = renderOverview();
+  }
+  document.getElementById("page").innerHTML = html;
+}
+
+function render() {
+  renderNav();
+  renderHeader();
+  renderPage();
+}
+
+function bindOnce() {
+  document.getElementById("menu-btn").addEventListener("click", function () {
+    ui.sidebarOpen = !ui.sidebarOpen;
+    renderNav();
+  });
+  document.getElementById("scrim").addEventListener("click", function () {
+    ui.sidebarOpen = false;
+    renderNav();
+  });
+  document.getElementById("nav").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-page]");
+    if (btn && btn.closest("#nav")) {
+      go(btn.getAttribute("data-page"));
+    }
+  });
+  document.getElementById("btn-guide").addEventListener("click", function (e) {
+    e.preventDefault();
+    showGuide();
+  });
+  document.querySelector(".top-actions").addEventListener("click", function (e) {
+    var n = e.target.closest("[data-new]");
+    if (n) startNew(n.getAttribute("data-new"));
+  });
+  document.getElementById("page").addEventListener("click", onPageClick);
+  document.getElementById("page").addEventListener("input", onPageInput);
+  document.getElementById("page").addEventListener("change", onPageChange);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeModal();
+  });
+  window.addEventListener("hashchange", function () {
+    var p = (location.hash || "").replace("#", "");
+    if (p && PAGES.some(function (x) { return x.id === p; }) && p !== ui.page) {
+      ui.page = p;
+      render();
+    }
+  });
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 980 && ui.sidebarOpen) {
+      ui.sidebarOpen = false;
+      renderNav();
+    }
+  });
+}
+
+function startNew(kind) {
+  if (kind === "task") editTask();
+  else if (kind === "material") editMaterial();
+  else if (kind === "meeting") { ui.tab.meetings = "meets"; editMeeting(); }
+  else if (kind === "asset") editAsset();
+  else if (kind === "property") editProperty();
+  else if (kind === "vehicle") { ui.tab.fleet = "vehicles"; editVehicle(); }
+  else if (kind === "driver") { ui.tab.fleet = "drivers"; editDriver(); }
+  else if (kind === "trip") { ui.tab.fleet = "trips"; editTrip(); }
+  else if (kind === "room") { ui.tab.meetings = "rooms"; editRoom(); }
+  else if (kind === "template") editTemplate();
+  else if (kind === "member") editMember();
+}
+
+function onPageClick(e) {
+  var t = e.target.closest("[data-page]");
+  if (t && !t.closest("#nav")) { go(t.getAttribute("data-page")); return; }
+
+  var tab = e.target.closest("[data-tab]");
+  if (tab) {
+    var pg = tab.getAttribute("data-tab-page");
+    ui.tab[pg] = tab.getAttribute("data-tab");
+    render();
+    return;
+  }
+
+  var chip = e.target.closest("[data-chip]");
+  if (chip) {
+    var p = chip.getAttribute("data-chip-page");
+    var k = chip.getAttribute("data-chip-key");
+    ui.filter[p] = ui.filter[p] || {};
+    ui.filter[p][k] = chip.getAttribute("data-chip");
+    render();
+    return;
+  }
+
+  if (e.target.id === "clear-samples" || e.target.id === "clear-samples-2") {
+    confirmDlg("清空示例数据", "将删除 " + countSamples() + " 条标明「示例」的演示记录，成员与模板保留。此操作不可撤销。", "清空示例", true).then(function (ok) {
+      if (ok) clearSamples();
+    });
+    return;
+  }
+
+  var n = e.target.closest("[data-new]");
+  if (n) { startNew(n.getAttribute("data-new")); return; }
+  var np = e.target.closest("[data-new-procure]");
+  if (np) { editProcure(null, np.getAttribute("data-new-procure")); return; }
+
+  var map = [
+    ["data-edit-task", editTask],
+    ["data-finish-task", finishTask],
+    ["data-arch-task", archTask],
+    ["data-del-task", function (id) { delTask(id); }],
+    ["data-edit-procure", function (id) { editProcure(id); }],
+    ["data-pay-done", function (id) {
+      var p = db.procurements.find(function (x) { return x.id === id; });
+      if (!p) return;
+      p.status = "已付款"; touch(p); saveAndRender(); toast("已记为已付款（记录用，不替代审批）", "ok");
+    }],
+    ["data-del-procure", function (id) {
+      var p = db.procurements.find(function (x) { return x.id === id; });
+      if (!p) return;
+      confirmDlg("删除记录", "确定删除「" + escapeHtml(p.title) + "」？删除后不可恢复。", "删除", true).then(function (ok) {
+        if (!ok) return;
+        removeById("procurements", id);
+        saveAndRender(); toast("已删除", "ok");
+      });
+    }],
+    ["data-edit-asset", editAsset],
+    ["data-xfer-asset", xferAsset],
+    ["data-inv-asset", invAsset],
+    ["data-del-asset", function (id) {
+      var a = db.assets.find(function (x) { return x.id === id; });
+      if (!a) return;
+      confirmDlg("删除资产", "确定删除「" + escapeHtml(a.name) + "」及其调拨、盘点记录？", "删除", true).then(function (ok) {
+        if (!ok) return;
+        removeById("assets", id);
+        saveAndRender(); toast("已删除", "ok");
+      });
+    }],
+    ["data-edit-prop", editProperty],
+    ["data-finish-prop", function (id) {
+      var p = db.propertyItems.find(function (x) { return x.id === id; });
+      if (!p) return;
+      p.status = "已办结"; p.progress = 100; p.finishedAt = todayStr(); touch(p);
+      saveAndRender(); toast("已办结", "ok");
+    }],
+    ["data-del-prop", function (id) {
+      var p = db.propertyItems.find(function (x) { return x.id === id; });
+      if (!p) return;
+      confirmDlg("删除现场事项", "确定删除「" + escapeHtml(p.title) + "」？", "删除", true).then(function (ok) {
+        if (!ok) return;
+        removeById("propertyItems", id);
+        saveAndRender(); toast("已删除", "ok");
+      });
+    }],
+    ["data-edit-trip", editTrip],
+    ["data-dispatch-trip", function (id) {
+      var tr = db.trips.find(function (x) { return x.id === id; });
+      if (!tr) return;
+      if (!tr.vehicleId || !tr.driverId) { toast("请先在编辑中指定车辆和司机再派车", "err"); editTrip(id); return; }
+      tr.status = "已派"; touch(tr);
+      var v = db.vehicles.find(function (x) { return x.id === tr.vehicleId; });
+      if (v) v.status = "出车";
+      saveAndRender(); toast("已派车", "ok");
+    }],
+    ["data-finish-trip", function (id) {
+      var tr = db.trips.find(function (x) { return x.id === id; });
+      if (!tr) return;
+      tr.status = "已完成"; touch(tr);
+      var v = db.vehicles.find(function (x) { return x.id === tr.vehicleId; });
+      var busy = db.trips.some(function (x) { return x.id !== tr.id && x.vehicleId === tr.vehicleId && (x.status === "已派" || x.status === "进行中"); });
+      if (v && !busy && v.status === "出车") v.status = "可用";
+      saveAndRender(); toast("用车已完成", "ok");
+    }],
+    ["data-del-trip", function (id) {
+      confirmDlg("删除用车记录", "确定删除这条用车记录？", "删除", true).then(function (ok) {
+        if (!ok) return;
+        removeById("trips", id);
+        saveAndRender(); toast("已删除", "ok");
+      });
+    }],
+    ["data-edit-vehicle", editVehicle],
+    ["data-del-vehicle", function (id) {
+      confirmDlg("删除车辆", "确定删除该车辆登记？", "删除", true).then(function (ok) {
+        if (!ok) return;
+        removeById("vehicles", id);
+        saveAndRender(); toast("已删除", "ok");
+      });
+    }],
+    ["data-edit-driver", editDriver],
+    ["data-del-driver", function (id) {
+      confirmDlg("删除司机", "确定删除该司机登记？", "删除", true).then(function (ok) {
+        if (!ok) return;
+        removeById("drivers", id);
+        saveAndRender(); toast("已删除", "ok");
+      });
+    }],
+    ["data-edit-mat", editMaterial],
+    ["data-finish-mat", function (id) {
+      var m = db.materials.find(function (x) { return x.id === id; });
+      if (!m) return;
+      m.status = "已办结"; m.progress = 100; m.finishedAt = todayStr(); touch(m);
+      saveAndRender(); toast("已办结", "ok");
+    }],
+    ["data-arch-mat", function (id) {
+      var m = db.materials.find(function (x) { return x.id === id; });
+      if (!m) return;
+      if (m.status !== "已办结") { m.status = "已办结"; m.progress = 100; m.finishedAt = m.finishedAt || todayStr(); }
+      m.status = "已归档"; m.archivedAt = todayStr(); touch(m);
+      saveAndRender(); toast("已归档", "ok");
+    }],
+    ["data-del-mat", function (id) {
+      var m = db.materials.find(function (x) { return x.id === id; });
+      if (!m) return;
+      confirmDlg("删除材料", "确定删除「" + escapeHtml(m.title) + "」？", "删除", true).then(function (ok) {
+        if (!ok) return;
+        removeById("materials", id);
+        saveAndRender(); toast("已删除", "ok");
+      });
+    }],
+    ["data-edit-meet", editMeeting],
+    ["data-reso-meet", editResolutions],
+    ["data-del-meet", function (id) {
+      var m = db.meetings.find(function (x) { return x.id === id; });
+      if (!m) return;
+      confirmDlg("删除会议", "确定删除「" + escapeHtml(m.title) + "」及其决议？", "删除", true).then(function (ok) {
+        if (!ok) return;
+        removeById("meetings", id);
+        saveAndRender(); toast("已删除", "ok");
+      });
+    }],
+    ["data-edit-room", editRoom],
+    ["data-del-room", function (id) {
+      confirmDlg("删除预订", "确定删除该会议室预订？", "删除", true).then(function (ok) {
+        if (!ok) return;
+        removeById("rooms", id);
+        saveAndRender(); toast("已删除", "ok");
+      });
+    }],
+    ["data-copy-tpl", copyTemplate],
+    ["data-edit-tpl", editTemplate],
+    ["data-star-tpl", function (id) {
+      var t = db.templates.find(function (x) { return x.id === id; });
+      if (!t) return;
+      t.starred = !t.starred; touch(t);
+      saveAndRender();
+    }],
+    ["data-del-tpl", function (id) {
+      var t = db.templates.find(function (x) { return x.id === id; });
+      if (!t || t.builtin) return;
+      confirmDlg("删除模板", "确定删除自定义模板「" + escapeHtml(t.title) + "」？", "删除", true).then(function (ok) {
+        if (!ok) return;
+        removeById("templates", id);
+        saveAndRender(); toast("已删除", "ok");
+      });
+    }],
+    ["data-edit-member", editMember],
+    ["data-del-member", function (id) {
+      if (db.members.length <= 1) { toast("至少保留一名成员", "err"); return; }
+      var m = db.members.find(function (x) { return x.id === id; });
+      confirmDlg("删除成员", "确定删除「" + escapeHtml(m.name) + "」？已有记录仍保留原责任人编号，显示可能变为编号。", "删除", true).then(function (ok) {
+        if (!ok) return;
+        removeById("members", id);
+        saveAndRender(); toast("已删除成员", "ok");
+      });
+    }],
+    ["data-save-review", function (key) {
+      var ta = document.querySelector('textarea[data-review-key="' + key + '"]');
+      saveReview(key, ta ? ta.value : "");
+    }]
+  ];
+  for (var i = 0; i < map.length; i++) {
+    var el = e.target.closest("[" + map[i][0] + "]");
+    if (el) { map[i][1](el.getAttribute(map[i][0])); return; }
+  }
+
+  var fr = e.target.closest("[data-finish-reso]");
+  if (fr) {
+    var parts = fr.getAttribute("data-finish-reso").split(":");
+    var meet = db.meetings.find(function (x) { return x.id === parts[0]; });
+    if (!meet) return;
+    var r = (meet.resolutions || []).find(function (x) { return x.id === parts[1]; });
+    if (!r) return;
+    r.status = "已落实"; touch(meet);
+    saveAndRender(); toast("决议已落实", "ok");
+    return;
+  }
+
+  if (e.target.id === "save-profile") {
+    var nm = document.getElementById("set-name").value.trim() || "示例用户";
+    prefs.displayName = nm;
+    db.meta.displayName = nm;
+    db.meta.orgSubtitle = document.getElementById("set-sub").value.trim() || "企业后勤";
+    db.meta.updatedAt = nowISO();
+    db.meta.updatedBy = currentActor();
+    savePrefs();
+    saveAndRender(); toast("显示设置已保存", "ok");
+    return;
+  }
+  if (e.target.id === "btn-apply-sync") { applyTeamSettingsFromForm(); return; }
+  if (e.target.id === "btn-sync-now") { pullFromServer(false).then(function(){ schedulePush(); toast("已请求同步", "ok"); }); return; }
+  if (e.target.id === "btn-export") { exportJson(); return; }
+  if (e.target.id === "btn-import") { document.getElementById("import-file").click(); return; }
+  if (e.target.id === "btn-wipe") { wipeBusiness(); return; }
+}
+
+function onPageInput(e) {
+  if (e.target.matches("[data-filt]") && e.target.classList.contains("search")) {
+    var key = e.target.getAttribute("data-filt");
+    var page = ui.page;
+    ui.filter[page] = ui.filter[page] || {};
+    ui.filter[page][key] = e.target.value;
+    // live search without losing focus: re-render list only would be nicer, but full render resets caret.
+    // delay render
+    clearTimeout(onPageInput._t);
+    onPageInput._t = setTimeout(function () {
+      var val = e.target.value;
+      var pos = e.target.selectionStart;
+      render();
+      var again = document.querySelector('input.search[data-filt="' + key + '"]');
+      if (again) { again.focus(); again.value = val; ui.filter[page][key] = val; again.setSelectionRange(pos, pos); }
+    }, 180);
+  }
+}
+
+function onPageChange(e) {
+  if (e.target.name === "sync-mode") {
+    var cards = document.querySelectorAll(".mode-card");
+    cards.forEach(function (c) { c.classList.toggle("on", c.contains(e.target) && e.target.checked); });
+    return;
+  }
+  if (e.target.matches("[data-filt]") && e.target.tagName === "SELECT") {
+    var page = ui.page;
+    ui.filter[page] = ui.filter[page] || {};
+    ui.filter[page][e.target.getAttribute("data-filt")] = e.target.value;
+    render();
+    return;
+  }
+  if (e.target.id === "import-file" && e.target.files && e.target.files[0]) {
+    var file = e.target.files[0];
+    var reader = new FileReader();
+    reader.onload = function () { importJsonText(String(reader.result || "")); };
+    reader.onerror = function () { toast("读取文件失败", "err"); };
+    reader.readAsText(file, "utf-8");
+    e.target.value = "";
+  }
+}
+
+function init() {
+  var hash = (location.hash || "").replace("#", "");
+  if (hash && PAGES.some(function (p) { return p.id === hash; })) ui.page = hash;
+  loadPrefs();
+  loadDb();
+  if (!prefs.displayName && db.meta && db.meta.displayName) prefs.displayName = db.meta.displayName;
+  bindOnce();
+  render();
+  refreshSyncChrome();
+  if (isTeam()) startTeamSync();
+  else probeTeamServer();
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
